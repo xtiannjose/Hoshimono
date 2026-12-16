@@ -10,6 +10,7 @@ Resume here: read this section, then the batch named first under Next.
 
 **Done**
 
+- 16 Dec, PR #27 (`chore/security-upgrades`): Next.js and `eslint-config-next` 16.4.2 to 16.4.6 for 13 Dependabot alerts (cache disclosure and poisoning with `use cache`, response injection, an HttpOnly cookie exposed through an internal header, an SVG bypass in image optimisation); `shadcn` 4.24.1 and `typescript-eslint` 8.76.0 bring `minimatch` 11.0.13, and `cross-spawn` goes to 7.1.2 (four alerts, dev tools only); `npm audit fix` moved `sharp`'s `semver` to 7.8.6. One advisory is left, `effect` inside Prisma's CLI, with no fix yet (Next, item 2).
 - 6 to 14 Nov, three pull requests on `main`:
   - PR #23 (6 Nov): `phase-6/staff-gaps-2` ([ADR 0023](adr/0023-money-given-back-outside-the-app.md)), described below.
   - PR #24 (7 Nov, `fix/header-narrow-phones`): the phone header fits at 360 and 390 px. The top row needed 383 px and scrolled sideways; on phones the wordmark drops to 22 px and the language button leaves the header (the footer keeps the link); buttons are 8 px apart on every width. A test in `e2e/home.spec.ts` guards it.
@@ -51,18 +52,44 @@ Resume here: read this section, then the batch named first under Next.
 - Batch 5.1 (PR #19): Recipes and Articles, written by a new Content Editor role without code ([ADR 0013](adr/0013-recipes-articles-and-content-editors.md)). Also fixes a first-sign-in race that could leave the admin menu empty.
 - Batch 4.4 (PR #18): stock taken at `picked` and returned on a late cancel, the stock screens, the weekly Slot schedule and Zone fees, the daily report, the pick sheet and delivery receipt ([ADR 0012](adr/0012-stock-slots-reports-receipts.md)). Every Phase 4 batch is built.
 
-**Where the code lives:** GitHub again (`origin`, github.com/xtiannjose/Hoshimono). On 1 Nov the owner merged the stacked branches through PR #22 (`phase-6/staff-gaps`), then PRs #23 to #25 by 14 Nov, so `main` (`72c5d4d`) holds every branch listed above and no branch waits. No code has changed since 14 Nov. The Google Drive bundle (`npm run backup`, [06-SETUP.md](06-SETUP.md) section 11) stays as a second copy.
+**Where the code lives:** GitHub again (`origin`, github.com/xtiannjose/Hoshimono). On 1 Nov the owner merged the stacked branches through PR #22 (`phase-6/staff-gaps`), then PRs #23 to #25 by 14 Nov, so `main` (`72c5d4d`) holds every branch listed above. No code changed from 14 Nov to 16 Dec. Two pull requests wait for review: PR #26 (`docs/where-we-are-dec`, this roadmap) and PR #27 (`chore/security-upgrades`). The Google Drive bundle (`npm run backup`, [06-SETUP.md](06-SETUP.md) section 11) stays as a second copy.
 
 **Current phase:** 6, Launch hardening: everything that needs no outside account is done. Phase 5 is done. Phase 4 waits on the dry run with people (the simulated one passed). Phase 3 closed on 21 Oct against the stand-in provider; its PayMongo test-mode run moved to Batch 6.3.
 
 **Next, in order**
 
-1. The Phase 4 dry run with people ([docs/dry-run.md](dry-run.md)): 20 Orders, one Picker, one Rider, no developer help.
-2. A native speaker checks the Filipino in `src/i18n/fil.ts` (ADR 0017, ADR 0019).
-3. A lawyer reviews the draft policy pages; the owner fills in `src/config/legal.ts`. The lawyer's questions are in the Batch 6.3 notes (section 10).
-4. The PayMongo test-mode run (Batch 6.3) when the keys exist.
-5. The rest of Phase 6, as accounts arrive: Sentry and an uptime monitor on `/api/health?deep=1`, the load test on a Vercel preview, a Neon restore drill, the TalkBack and VoiceOver pass, the domain, email DNS and SMS sender.
-6. When the owner picks them: feature ideas from other grocery shops (section 10, "Feature ideas", unscheduled). The runbook's "Things the app cannot do yet" now lists only what needs an account or a rule change ([docs/runbook.md](runbook.md)).
+Every open task, 16 Dec. The business tracks and the owner's to-dos are under "Waiting on the owner" below.
+
+Development, no account needed:
+
+1. Review and merge PR #26 (this roadmap) and PR #27 (security updates).
+2. Watch: the `effect` advisory (GHSA-7589-6fvf-x4pw, high, a ReDoS in `Schema.TemplateLiteral`) inside Prisma's config loader. No Prisma 7 release has a fix yet (`@prisma/config` pins `effect 3.20.0`), and npm's suggested fix is a downgrade to Prisma 6. Recheck on each Prisma upgrade.
+3. Watch: a missing Product or Category still answers 200, rechecked on Next.js 16.4.6 on 16 Dec (section 9). Recheck on each Next.js upgrade.
+
+Needs people:
+
+4. The Phase 4 dry run with people ([docs/dry-run.md](dry-run.md)): 20 Orders, one Picker, one Rider, no developer help. This closes Phase 4.
+5. A native speaker checks the Filipino in `src/i18n/fil.ts` (ADR 0017, ADR 0019).
+6. A lawyer reviews the draft policy pages; the owner fills in `src/config/legal.ts`. The lawyer's questions are in the Batch 6.3 notes (section 10).
+7. The manual TalkBack and VoiceOver pass on real phones (Batch 6.2).
+
+Needs accounts, as they arrive:
+
+8. The PayMongo test-mode run (Batch 6.3) when the keys exist.
+9. Sentry and an uptime monitor on `/api/health?deep=1`.
+10. Neon: the dev database, its restore drill, point-in-time restore and a daily copy off Neon.
+11. Vercel: the load test on a preview, from outside; the Pro plan before launch, with the cron back to every minute.
+12. Cloudflare R2, so uploaded photos show under `next start`.
+13. Resend for email, the SMS sender for codes and Order texts, Google sign-in keys and a maps pin for addresses (Batch 0.4).
+14. The production domain and email DNS (SPF, DKIM, DMARC).
+
+Launch:
+
+15. The soft launch to friends and family in one Zone for two weeks, then the public launch to all Zones (section 10).
+
+When the owner picks them:
+
+16. Feature ideas from other grocery shops (section 10, "Feature ideas", unscheduled; first picks: QR Ph, InstaPay and Maya; changing an Order after it is placed; pickup at the Hub; a delivery membership; a report of searches that found nothing). The runbook's "Things the app cannot do yet" now lists only what needs an account or a rule change ([docs/runbook.md](runbook.md)).
 
 **Waiting on the owner**
 
@@ -80,6 +107,7 @@ Resume here: read this section, then the batch named first under Next.
 - `.env.local` needs `CRON_SECRET`, and the PayMongo keys once they exist.
 - Stop the dev server before `npx playwright test`: both use `.next`.
 - Local Lighthouse swings by about 10 points on the same code; the CI `lighthouse` job is the measurement to trust.
+- Commit with the laptop quiet. The pre-commit hook runs every Vitest file, and at full CPU each database test's setup (`resetDb` plus the seed) passes Vitest's 10-second hook limit; a reset that timed out then deadlocks the next file (`40P01`). On 16 Dec the laptop sat at 90 to 100% CPU, so PRs #26 and #27 went in with `--no-verify` at the owner's OK, and CI ran the checks.
 
 ## 1. Timeline at a glance
 
@@ -327,7 +355,7 @@ No new features over Christmas and New Year. Use the time for bugs from Phases 0
 
 - [x] Lighthouse 90+ on mobile for Home, Category and Product (Batch 1.5). No longer blocked: the CI `lighthouse` job measures a production build on a clean runner (`lighthouserc.json`; performance warns until it passes). First clean-runner run (19 Oct, PR #8): Category 93, 98, 98 and Product 94, 94, 98 meet the budget; Home 72, 74, 98 does not, with about 1.1 s of total blocking time. Local laptop medians were 79, 81 and 85; accessibility, best practices and SEO 100. Cause, measured on Phase 1: about 190 KB of JavaScript runs before the first paint and the simulated phone charges it to LCP; with JavaScript blocked the pages score 96 to 99, with fonts blocked only a few points better, so subset fonts alone cannot reach 90. Fix, Home first: the Add button arrives as server HTML and loads the stepper and Motion on first tap; header search loads on first use. Then switch the CI assertion from warn to error. 19 Oct: Motion moved out of the first load and the header renders one SearchBox; JavaScript fell from 192 to 157 KB (Home), 200 to 164 KB (Category, under the 170 KB budget) and 192 to 157 KB (Product). Open: confirm Home 90+ on the CI runner, then switch the assertion to error. Met on the CI runner 19 Oct (PR #9): Home 81, 98, 98; Category 97, 98, 98; Product 94, 95, 98. The CI assertion now fails below 90
 - [ ] Flaky locally, not in CI: with the whole e2e suite on `next dev` (4 workers), a page now and then shows Next's "Runtime SyntaxError: Unexpected end of JSON input" overlay (stack in Next's own code) and the test times out; it passes alone. Seen 20 and 21 Oct (catalog, staff). CI tests a production build, which has no dev overlay. Investigate if it reaches CI or real browsing
-- [ ] Real 404 status for a missing Product or Category. Today the page streams a noindex not-found page with status 200, because Next 16 cannot call `notFound()` in the shell for on-demand params; recheck on each Next upgrade
+- [ ] Real 404 status for a missing Product or Category. Today the page streams a noindex not-found page with status 200, because Next 16 cannot call `notFound()` in the shell for on-demand params; recheck on each Next upgrade. 16 Dec: still 200 on 16.4.6 (`/p/no-such-product`, `/c/no-such-category`; an unknown address answers 404)
 - [ ] R2 `MediaStore`: uploaded photos show only in development, because `next start` serves `public/` as it was at start. Blocked: Cloudflare account
 - [x] Cart drawer spring and detents with Motion, as docs/05 specifies (vaul's own transition for now). Decided 20 Oct: vaul stays. The Cart has one height, so detents have nothing to snap to, and vaul already follows the finger, closes on a fling and handles focus; docs/05 records it
 - [x] Cart drawer delivery row shows the held Slot, not a generic line. The held Slot and when the hold ends, else the next open Slot for the address, with Change; fetched when the drawer opens
@@ -339,12 +367,12 @@ No new features over Christmas and New Year. Use the time for bugs from Phases 0
 
 - [x] Phase 5 exit criteria, on the running app through the e2e suite (71 of 71 on a production build): a Recipe goes into the Cart with one button after unticking; a Voucher's rules and last use hold (Vitest and e2e); a Claim is filed, approved and refunded end to end
 - [x] JavaScript per page was over the 170 KB budget after Phase 5. The not-found page had become a Client Component and shipped on every page (13 KB), and the servings stepper of Home's Recipe brought Motion (15 KB); now a Server Component and a CSS count bump. Measured on a production build, gzipped, without the polyfills modern browsers skip: Home 182, Category 166, Product 181, Search 166 KB. Still over on Home and Product: both dictionaries ship to every page (8 KB; only the page's language would need words without functions), and the Product page's list and alert buttons bring `tailwind-merge` through `Button` (the one-button-system item below). 29 Oct: the dictionaries had grown with the Filipino pass (10.7 KB each, gzipped) and the date helpers pulled both into the browser; English pages now carry English only and Filipino loads on Filipino pages (`src/i18n/client.tsx`), 7 KB less on every English page. Counted with every script tag (a stricter count than above): Home 215 to 208, Category 212 to 205, Product 217 to 210 KB, most of it React and the Next.js runtime. Still over the budget; the next lever is sending Client Components only the dictionary sections they use
-- [ ] Lighthouse on the CI runner once there is a git host again: laptop runs swing from 66 to 82 on the same build, so they settle nothing
+- [x] Lighthouse on the CI runner once there is a git host again: laptop runs swing from 66 to 82 on the same build, so they settle nothing. 16 Dec: the CI `lighthouse` job runs on every pull request and on `main` again; green on PRs #23 to #25 and their merges
 - [x] Stored phone numbers showed as `+639171234504` in Checkout, the Order and the account; now `0917 123 4504`
 - [x] On phones the floating "View cart" bar covered the footer's last row; the footer makes room while the bar shows
 - [x] `next dev` reloaded pages in a loop ("HMR hash mismatch") after a production build in the same folder. Delete `.next/dev` after building; a likely cause of the dev-only e2e flakes above
 - [x] Dependencies: runtime audit clean. Nine "high" advisories are one `braces` issue inside lint and the shadcn CLI (dev only, our own patterns); no fixed version exists, npm's suggestion is a downgrade
-- [ ] Still open from before: a missing Product or Category answers 200 (Next 16); uploaded photos under `next start` (R2) (the admin shell was done in the design pass)
+- [ ] Still open from before: a missing Product or Category answers 200 (Next 16; still 200 on Next.js 16.4.6 on 16 Dec, while an unknown address answers 404); uploaded photos under `next start` (R2) (the admin shell was done in the design pass)
 
 **Review: what reads as AI-made** (18 Oct). Senior engineer, senior frontend and UI/UX reviewers looked at the running app (desktop, phone, dark mode, admin) and the code for signs a human expert would not leave. The core is senior-grade: stock and Slot races, idempotent `placeOrder`, money in centavos, enforced module boundaries, forms that work without JavaScript. The tells are on the surface: build-process comments, near-duplicate copies, fixes layered on fixes, and a placeholder-heavy template look.
 
@@ -462,7 +490,7 @@ Frontend:
 
 **Batch 6.2 Security and accessibility** (W18 to W19). Skills: `security-review`, `playwright-cli` with axe-core.
 
-- [x] Security review (`security-review` skill), dependency audit, rate-limit tests, OTP abuse tests. 27 and 28 Oct ([docs/security-review.md](security-review.md)): no critical findings; the high and medium ones (Stock Alerts flooding the jobs queue, unpaid online Orders holding stock, sign-in codes as an SMS bomb) and seven low ones fixed, with tests; `npm audit --omit=dev` clean
+- [x] Security review (`security-review` skill), dependency audit, rate-limit tests, OTP abuse tests. 27 and 28 Oct ([docs/security-review.md](security-review.md)): no critical findings; the high and medium ones (Stock Alerts flooding the jobs queue, unpaid online Orders holding stock, sign-in codes as an SMS bomb) and seven low ones fixed, with tests; `npm audit --omit=dev` clean. 16 Dec (PR #27): 17 new Dependabot alerts fixed by updating Next.js to 16.4.6 and the dev tools; `effect` inside Prisma's CLI waits for a Prisma fix
 - [ ] Accessibility audit (axe plus manual TalkBack and VoiceOver pass). 28 Oct: `e2e/a11y-sweep.spec.ts` runs axe (WCAG 2.2 AA) on every page a guest, a Customer and an Admin can open, light and dark; it found one problem (two search landmarks on the not-found page), fixed. The manual pass with TalkBack and VoiceOver needs a person with the phones
 
 **Batch 6.3 Legal and go-live setup** (W19). Skills: `anthropic-skills:docx` or the docs skill for policies.
