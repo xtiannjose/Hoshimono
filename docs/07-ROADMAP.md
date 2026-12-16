@@ -4,12 +4,16 @@ Status: v0.3, 2026-10-19. This is the build plan: what we build, in which order,
 
 Estimates assume **one full-time developer working with Claude Code**, starting **Monday 19 October 2026**. Dates are indicative and show order and size, not promises. A batch is 2 to 5 working days and should land as **one branch**.
 
-## 0. Where we are (updated 2026-11-05)
+## 0. Where we are (updated 2026-12-16)
 
 Resume here: read this section, then the batch named first under Next.
 
 **Done**
 
+- 6 to 14 Nov, three pull requests on `main`:
+  - PR #23 (6 Nov): `phase-6/staff-gaps-2` ([ADR 0023](adr/0023-money-given-back-outside-the-app.md)), described below.
+  - PR #24 (7 Nov, `fix/header-narrow-phones`): the phone header fits at 360 and 390 px. The top row needed 383 px and scrolled sideways; on phones the wordmark drops to 22 px and the language button leaves the header (the footer keeps the link); buttons are 8 px apart on every width. A test in `e2e/home.spec.ts` guards it.
+  - PR #25 (14 Nov, `chore/vercel-hobby-cron`): the cron tick runs once a day (`0 18 * * *`, 2 AM Manila) because the Vercel Hobby plan refuses a cron that runs more often. Expired Slot holds are already ignored when read, so the demo works; queued jobs and clean-up wait for the daily run, and the System page and `/api/health?deep=1` report the cron as stopped. Put it back to `* * * * *` on Pro before launch.
 - 29 Oct, after `phase-5/filipino-messages`, the runbook's last gaps that need no account ([ADR 0022](adr/0022-staff-tools-for-the-last-runbook-gaps.md)):
   - `phase-6/staff-gaps-2` ([ADR 0023](adr/0023-money-given-back-outside-the-app.md)): staff record money given back outside the app (a PayMongo dashboard refund, cash or a transfer); clear a refund to check as paid another way, without the GCash or card text; correct one Order's cash after the day is counted; close an Order PayMongo charged a different amount; type a new address the Customer gives by phone; send a job that gave up back to the queue from System. A cash Order's money given back reads "Given back to you".
   - `phase-6/staff-gaps`: cancel an Order On the way (the Rider brings it back); staff file a Freshness Claim for a Customer who called, and reopen a rejected one; a shelf count below what is reserved (the Product stops selling, the Stock screens show how many are short); an address in another Zone of the same Hub at the placed fee; PayMongo checkout, payment and refund ids on the Order page. The runbook's stale "not possible yet" notes now point to the tools.
@@ -47,7 +51,7 @@ Resume here: read this section, then the batch named first under Next.
 - Batch 5.1 (PR #19): Recipes and Articles, written by a new Content Editor role without code ([ADR 0013](adr/0013-recipes-articles-and-content-editors.md)). Also fixes a first-sign-in race that could leave the admin menu empty.
 - Batch 4.4 (PR #18): stock taken at `picked` and returned on a late cancel, the stock screens, the weekly Slot schedule and Zone fees, the daily report, the pick sheet and delivery receipt ([ADR 0012](adr/0012-stock-slots-reports-receipts.md)). Every Phase 4 batch is built.
 
-**Where the code lives:** GitHub again (`origin`, github.com/xtiannjose/Hoshimono). On 1 Nov the owner merged the stacked branches through PR #22 (`phase-6/staff-gaps`), so `main` (`4e64be6`) holds every branch listed above except `phase-6/staff-gaps-2` ([ADR 0023](adr/0023-money-given-back-outside-the-app.md)), which goes in by its own pull request. The Google Drive bundle (`npm run backup`, [06-SETUP.md](06-SETUP.md) section 11) stays as a second copy.
+**Where the code lives:** GitHub again (`origin`, github.com/xtiannjose/Hoshimono). On 1 Nov the owner merged the stacked branches through PR #22 (`phase-6/staff-gaps`), then PRs #23 to #25 by 14 Nov, so `main` (`72c5d4d`) holds every branch listed above and no branch waits. No code has changed since 14 Nov. The Google Drive bundle (`npm run backup`, [06-SETUP.md](06-SETUP.md) section 11) stays as a second copy.
 
 **Current phase:** 6, Launch hardening: everything that needs no outside account is done. Phase 5 is done. Phase 4 waits on the dry run with people (the simulated one passed). Phase 3 closed on 21 Oct against the stand-in provider; its PayMongo test-mode run moved to Batch 6.3.
 
@@ -64,6 +68,7 @@ Resume here: read this section, then the batch named first under Next.
 
 - At the end of each work session: commit and push the branch to GitHub; `npm run backup` keeps the Google Drive copy current (upload `hoshimono.bundle` by hand if Google Drive for desktop is not installed, [06-SETUP.md](06-SETUP.md) section 11).
 - PayMongo test account: `PAYMONGO_SECRET_KEY` and the webhook endpoint's secret as `PAYMONGO_WEBHOOK_SECRET` (no "Hold then Capture" needed: ADR 0008 charges the estimate). Start PayMongo business verification now: it takes weeks and blocks live payments.
+- Before launch, on the Vercel Pro plan: set the cron in `vercel.json` back to `* * * * *` (PR #25 made it daily for Hobby).
 - Delete the stale branches `phase-1/close-out` and `phase-2/pricing-core` (agents may not delete branches).
 - The accountant and owner questions in ADR 0007 (VAT registration, Tax Class per Category, real Zone fees, Senior Citizen and PWD discount).
 - Business tracks in section 11; after PayMongo: SMS sender ID, BIR and VAT, Hub, Riders.
@@ -126,7 +131,7 @@ Checked against `package.json` and the code on 2026-10-28. "Now" is what the cod
 | PWA             | Web manifest + service worker                                                                                                                                                      | Installable app, offline-friendly cart and browse shell                                                                                        | Phase 5                                         |
 | Tests           | Vitest, Testing Library, Playwright, axe-core, Lighthouse CI                                                                                                                       | Unit, integration on a real test DB, E2E journeys, accessibility, performance budgets                                                          | Phase 0 onward                                  |
 | Code quality    | ESLint, Prettier, Husky, lint-staged, `tsc`                                                                                                                                        | Formatting, linting and type checks before every commit and in CI                                                                              | Phase 0                                         |
-| Hosting         | Planned: Vercel (Singapore, `sin1`) with preview deployments. `vercel.json` already sets the region and the per-minute cron                                                        | Every pull request gets its own preview and DB branch                                                                                          | Phase 0                                         |
+| Hosting         | Planned: Vercel (Singapore, `sin1`) with preview deployments. `vercel.json` sets the region and the cron (daily on Hobby since PR #25; per minute on Pro before launch)            | Every pull request gets its own preview and DB branch                                                                                          | Phase 0                                         |
 | Monitoring      | Now: our own Funnel counts (`funnel_counts`, ADR 0017). Planned: Sentry (not installed yet), an uptime monitor, Vercel Analytics once hosting exists                               | Errors, uptime, funnel                                                                                                                         | Phase 0 (Sentry), Phase 5 and 6                 |
 | Mobile          | PWA now; native Flutter app is a frozen concept                                                                                                                                    | See [concepts/flutter-mobile](concepts/flutter-mobile/README.md)                                                                               | After launch, only if triggered                 |
 
