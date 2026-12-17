@@ -4,12 +4,13 @@ Status: v0.3, 2026-10-19. This is the build plan: what we build, in which order,
 
 Estimates assume **one full-time developer working with Claude Code**, starting **Monday 19 October 2026**. Dates are indicative and show order and size, not promises. A batch is 2 to 5 working days and should land as **one branch**.
 
-## 0. Where we are (updated 2026-12-16)
+## 0. Where we are (updated 2026-12-17)
 
 Resume here: read this section, then the batch named first under Next.
 
 **Done**
 
+- 17 Dec, `chore/vite-8.3.7`: `vite` 8.3.4 to 8.4.4 for a critical Dependabot alert (GHSA-p4f5-76q4-ffq7: a Vite dev server reachable from the network allows remote code execution). Vite is a dev tool here, pulled in by Vitest and `@vitejs/plugin-react`; the shop itself builds with Next.js. Its bundler `rolldown` moves from 1.2.14 to 1.5.1.
 - 16 Dec, PR #27 (`chore/security-upgrades`): Next.js and `eslint-config-next` 16.4.2 to 16.4.6 for 13 Dependabot alerts (cache disclosure and poisoning with `use cache`, response injection, an HttpOnly cookie exposed through an internal header, an SVG bypass in image optimisation); `shadcn` 4.24.1 and `typescript-eslint` 8.76.0 bring `minimatch` 11.0.13, and `cross-spawn` goes to 7.1.2 (four alerts, dev tools only); `npm audit fix` moved `sharp`'s `semver` to 7.8.6. One advisory is left, `effect` inside Prisma's CLI, with no fix yet (Next, item 2).
 - 6 to 14 Nov, three pull requests on `main`:
   - PR #23 (6 Nov): `phase-6/staff-gaps-2` ([ADR 0023](adr/0023-money-given-back-outside-the-app.md)), described below.
@@ -52,7 +53,7 @@ Resume here: read this section, then the batch named first under Next.
 - Batch 5.1 (PR #19): Recipes and Articles, written by a new Content Editor role without code ([ADR 0013](adr/0013-recipes-articles-and-content-editors.md)). Also fixes a first-sign-in race that could leave the admin menu empty.
 - Batch 4.4 (PR #18): stock taken at `picked` and returned on a late cancel, the stock screens, the weekly Slot schedule and Zone fees, the daily report, the pick sheet and delivery receipt ([ADR 0012](adr/0012-stock-slots-reports-receipts.md)). Every Phase 4 batch is built.
 
-**Where the code lives:** GitHub again (`origin`, github.com/xtiannjose/Hoshimono). On 1 Nov the owner merged the stacked branches through PR #22 (`phase-6/staff-gaps`), then PRs #23 to #25 by 14 Nov, so `main` (`72c5d4d`) holds every branch listed above. No code changed from 14 Nov to 16 Dec. Two pull requests wait for review: PR #26 (`docs/where-we-are-dec`, this roadmap) and PR #27 (`chore/security-upgrades`). The Google Drive bundle (`npm run backup`, [06-SETUP.md](06-SETUP.md) section 11) stays as a second copy.
+**Where the code lives:** GitHub again (`origin`, github.com/xtiannjose/Hoshimono). On 1 Nov the owner merged the stacked branches through PR #22 (`phase-6/staff-gaps`), then PRs #23 to #25 by 14 Nov and PRs #26 and #27 on 16 Dec, so `main` (`e35ba96`) holds every branch listed above except `chore/vite-8.3.7`, which waits for review. The Google Drive bundle (`npm run backup`, [06-SETUP.md](06-SETUP.md) section 11) stays as a second copy.
 
 **Current phase:** 6, Launch hardening: everything that needs no outside account is done. Phase 5 is done. Phase 4 waits on the dry run with people (the simulated one passed). Phase 3 closed on 21 Oct against the stand-in provider; its PayMongo test-mode run moved to Batch 6.3.
 
@@ -62,7 +63,7 @@ Every open task, 16 Dec. The business tracks and the owner's to-dos are under "W
 
 Development, no account needed:
 
-1. Review and merge PR #26 (this roadmap) and PR #27 (security updates).
+1. Review and merge the `chore/vite-8.3.7` pull request (the Vite security fix).
 2. Watch: the `effect` advisory (GHSA-7589-6fvf-x4pw, high, a ReDoS in `Schema.TemplateLiteral`) inside Prisma's config loader. No Prisma 7 release has a fix yet (`@prisma/config` pins `effect 3.20.0`), and npm's suggested fix is a downgrade to Prisma 6. Recheck on each Prisma upgrade.
 3. Watch: a missing Product or Category still answers 200, rechecked on Next.js 16.4.6 on 16 Dec (section 9). Recheck on each Next.js upgrade.
 
