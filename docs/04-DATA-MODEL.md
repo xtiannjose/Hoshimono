@@ -143,6 +143,8 @@ Dispatch fields on **`orders`** (ADR 0011): `rider_id?` (Staff, a Rider), `deliv
 
 **`funnel_counts`** (Batch 5.5, ADR 0017, `src/lib/funnel.ts`): `day` (Manila date), `step` (`product_viewed`, `added_to_cart`, `checkout_started`, `order_placed`), `count`; primary key (`day`, `step`). One atomic upsert per step. No Customer, session, IP or cookie is stored.
 
+**`empty_searches`** (ADR 0024, `src/lib/empty-searches.ts`): `day` (Manila date), `words` (lowercased, spaces collapsed, at most 100 characters), `count`; primary key (`day`, `words`). One atomic upsert per search that found nothing. No Customer, session, IP or cookie is stored; the cron tick deletes days older than 90.
+
 ## 4. Invariants the schema must enforce
 
 Prefer database constraints over application checks wherever possible.

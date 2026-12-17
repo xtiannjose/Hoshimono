@@ -107,7 +107,9 @@ export default function PrivacyPage() {
         don&apos;t use advertising trackers. To see how people shop, we count
         steps per day (Products viewed, items added to Carts, Checkouts started,
         Orders placed). Those counts carry no name, account, cookie or other
-        identifier.
+        identifier. When a search finds nothing, we count the words you searched
+        for, without who searched, so we know what to start selling. Please
+        don&apos;t type personal details in the search box.
       </p>
 
       <h2 id="use">Why we use it, and on what basis</h2>
@@ -235,6 +237,10 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>A held delivery Slot:</strong> 10 minutes.
+        </li>
+        <li>
+          <strong>Searches that found nothing:</strong> the words and how many
+          times a day, 90 days.
         </li>
         <li>
           <strong>Stock Alerts:</strong> end when we send the message, or after

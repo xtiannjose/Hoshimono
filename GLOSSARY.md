@@ -34,6 +34,10 @@ _Avoid_: Sale, deal, discount (use Voucher for code-based reductions)
 Words Customers use for the same thing, often Filipino and English ("gatas" and "milk"). Search treats every word in a group as a match for the others.
 _Avoid_: Alias, keyword, tag
 
+**Empty Search**:
+A search on the shop that found no Product. Staff read their words to decide what to start selling ([ADR 0024](docs/adr/0024-searches-that-found-nothing.md)).
+_Avoid_: Zero-result search, failed search, missed search
+
 **Voucher**:
 A code a customer enters to reduce an Order total (a percent or peso off the goods) or to make delivery free, with its own eligibility rules and usage limits. One per Order, on top of Promotions.
 _Avoid_: Coupon, promo code

@@ -1180,3 +1180,15 @@ model FunnelCount {
   @@id([day, step])
   @@map("funnel_counts")
 }
+
+// Searches that found nothing (ADR 0024, src/lib/empty-searches.ts): what
+// shoppers typed that matched no Product, counted per Manila day. Nothing
+// about who; rows older than 90 days are deleted by the cron tick.
+model EmptySearch {
+  day   DateTime @db.Date
+  words String
+  count Int      @default(0)
+
+  @@id([day, words])
+  @@map("empty_searches")
+}

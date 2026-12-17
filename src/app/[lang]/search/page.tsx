@@ -9,6 +9,7 @@ import {
   stockStates,
 } from "@/app/_data/storefront";
 import { PAGE_SIZE, withParams } from "@/app/[lang]/c/list-params";
+import { CountEmptySearch } from "@/components/count-step";
 import { Pagination } from "@/components/listing/pagination";
 import {
   ProductGrid,
@@ -68,7 +69,13 @@ async function Results({
     );
   }
   if (found.total === 0) {
-    return <Guidance title={t.noneTitle(query)}>{t.noneBody}</Guidance>;
+    return (
+      <>
+        {/* For the daily report: the words only (ADR 0024). */}
+        <CountEmptySearch words={query} />
+        <Guidance title={t.noneTitle(query)}>{t.noneBody}</Guidance>
+      </>
+    );
   }
 
   const stock = await stockStates(found.items.map((p) => p.id));

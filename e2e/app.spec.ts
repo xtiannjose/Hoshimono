@@ -89,3 +89,26 @@ test("the daily report counts the funnel's steps", async ({
     timeout: 30_000,
   });
 });
+
+test("the daily report lists searches that found nothing", async ({
+  browser,
+  page,
+}) => {
+  test.setTimeout(120_000);
+  // Words no Product will ever match, new on each run.
+  const words = `walang ganito ${Date.now().toString(36)}`;
+  await page.goto(`/search?q=${encodeURIComponent(words)}`);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(words);
+
+  const admin = await signInAs(browser, "Admin");
+  await admin.goto("/admin/report");
+  // Counted by a beacon from the page (ADR 0024), so reload until it shows.
+  await expect(async () => {
+    await admin.reload();
+    await expect(
+      admin
+        .getByRole("table", { name: /Searches that found nothing/ })
+        .getByRole("row", { name: new RegExp(`${words} 1`) })
+    ).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 30_000 });
+});

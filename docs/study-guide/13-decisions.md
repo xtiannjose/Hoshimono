@@ -91,6 +91,10 @@ The ADRs fall into four groups:
 
 **Decided** (owner, 22 October, with some defaults): Home opens on the shop (a delivery strip, one row of Categories, then Products) instead of a stock "hero"; Product photo spaces keep their square but show a quiet tint with one icon per top-level Category until real photos arrive; staff screens get their own frame with a sidebar grouped by job; the logo stays for now; one button system and one 44-pixel field style, with no class-merging library in the browser; copy reads like people talk, with one wording for weighed items. **Why:** the 18 October review listed what made the app read as machine-made. **Cost:** the design system document changed and the v2 mockup is now history; the admin layout no longer uses the shop's frame; a new logo, real photos and the legal pages are still to come.
 
+### [0024](../adr/0024-searches-that-found-nothing.md): Searches that found nothing
+
+**Decided** (owner, 17 December, with some defaults): when a search finds nothing, the page's beacon counts its words per Manila day with nothing about who, keeps them 90 days, and lists the 20 most searched on the daily report. **Why:** staff want to know what shoppers look for that we do not sell; keeping the words forever would need a stronger privacy promise, and counting without the words could not say what to stock.
+
 ## Decisions still open
 
 The ADRs record several answers that are not the developer's to give:

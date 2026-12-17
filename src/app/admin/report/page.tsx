@@ -4,6 +4,7 @@ import { Suspense } from "react";
 
 import { buttonVariants } from "@/components/ui/button";
 import { manilaDate } from "@/lib/dates";
+import { EMPTY_SEARCH_DAYS, topEmptySearches } from "@/lib/empty-searches";
 import { FUNNEL_STEPS, funnelTotals, type FunnelStep } from "@/lib/funnel";
 import { formatMoney } from "@/lib/money";
 import { countClaims } from "@/modules/claims";
@@ -58,11 +59,12 @@ async function Report({
   const asked = Array.isArray(raw) ? raw[0] : raw;
   const today = manilaDate(new Date());
   const day = asked && DAY.test(asked) ? asked : today;
-  const [week, funnel] = await Promise.all([
+  const [week, funnel, emptySearches] = await Promise.all([
     Promise.all(
       Array.from({ length: 7 }, (_, i) => dailyReport(daysBefore(day, i)))
     ),
     funnelTotals(daysBefore(day, 6), day),
+    topEmptySearches(daysBefore(day, 6), day),
   ]);
   const r = week[0];
   // Freshness Claims filed that Manila day (ADR 0016); launch wants fewer
@@ -240,6 +242,51 @@ async function Report({
                 </tr>
               );
             })}
+          </tbody>
+        </table>
+      </div>
+      {/* ADR 0024: the words only, nothing about who searched. */}
+      <div className="rounded-card border-border bg-card overflow-x-auto border">
+        <table className="w-full text-left text-sm">
+          <caption className="px-4 pt-4 text-left">
+            <span className="type-h3 block">Searches that found nothing</span>
+            <span className="text-muted-foreground block">
+              The 7 days to {dayLabel(day)}. What shoppers searched for that
+              matched no Product, most searched first. Kept {EMPTY_SEARCH_DAYS}{" "}
+              days.
+            </span>
+          </caption>
+          <thead>
+            <tr className="border-border border-b">
+              {["Searched for", "Times"].map((h, i) => (
+                <th
+                  key={h}
+                  scope="col"
+                  className={`px-4 py-3 font-semibold ${i ? "text-right" : ""}`}
+                >
+                  {h}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {emptySearches.length === 0 && (
+              <tr className="border-border border-t">
+                <td colSpan={2} className="text-muted-foreground px-4 py-2.5">
+                  Every search in these 7 days found something.
+                </td>
+              </tr>
+            )}
+            {emptySearches.map((s) => (
+              <tr key={s.words} className="border-border border-t">
+                <th scope="row" className="px-4 py-2.5 font-semibold">
+                  {s.words}
+                </th>
+                <td className="px-4 py-2.5 text-right tabular-nums">
+                  {s.count}
+                </td>
+              </tr>
+            ))}
           </tbody>
         </table>
       </div>

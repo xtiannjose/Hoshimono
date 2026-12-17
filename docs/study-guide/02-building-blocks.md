@@ -102,6 +102,7 @@ A **route handler** (`route.ts`) is a plain address that answers with data, for 
 | `/api/health`                  | `src/app/api/health/route.ts`              | An uptime monitor: is the app up and the database reachable? |
 | `/api/search/suggest`          | `src/app/api/search/suggest/route.ts`      | The search box, as you type                                  |
 | `/api/events`                  | `src/app/api/events/route.ts`              | The browser's Funnel counts (chapter 9)                      |
+| `/api/search/empty`            | `src/app/api/search/empty/route.ts`        | A search that found nothing (chapter 9)                      |
 | `/api/dev/mailbox`             | `src/app/api/dev/mailbox/route.ts`         | End-to-end tests only; answers 404 on a real domain          |
 | `/admin/export`                | `src/app/admin/export/route.ts`            | A Merchandiser downloading the catalogue as CSV              |
 | `/r/[code]`, `/dev/sign-in/go` | under `src/app/[lang]/`                    | A Referral link; one-click sign-in for local testing         |
