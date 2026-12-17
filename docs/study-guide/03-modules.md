@@ -181,10 +181,11 @@ Each entry lists what the module owns, its most important public functions, and 
 
 ### Two tables outside the modules
 
-Two small tables belong to tools in `src/lib/`, because they serve the whole app and carry no business meaning:
+Three small tables belong to tools in `src/lib/`, because they serve the whole app and carry no business meaning:
 
 - `rate_limits`, used by `src/lib/rate-limit.ts` (chapter 11).
 - `funnel_counts`, used by `src/lib/funnel.ts` (chapter 9).
+- `empty_searches`, used by `src/lib/empty-searches.ts` (chapter 9).
 
 ## 3.5 Joining a caller's transaction
 

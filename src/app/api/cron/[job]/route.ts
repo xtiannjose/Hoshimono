@@ -2,6 +2,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 
 import { connection } from "next/server";
 
+import { purgeEmptySearches } from "@/lib/empty-searches";
 import { purgeRateLimits } from "@/lib/rate-limit";
 import {
   ensureSlots,
@@ -35,8 +36,8 @@ function authorised(request: Request): boolean {
 /**
  * Called every minute by the host (docs/03-ARCHITECTURE.md section 11):
  * drops lapsed Slot holds, keeps 7 days of Slots made, cancels online Orders unpaid after 15 minutes,
- * queues Cart Reminders and Stock Alerts, runs due jobs, clears ended rate-limit windows and purges idle Carts and
- * finished jobs.
+ * queues Cart Reminders and Stock Alerts, runs due jobs, clears ended rate-limit windows and purges idle Carts,
+ * finished jobs, ended sign-ins and searches that found nothing older than 90 days.
  * Everything it does is idempotent, so an extra call is harmless.
  */
 export async function GET(
@@ -78,6 +79,7 @@ export async function GET(
     ["carts", () => purgeIdleCarts(now)],
     ["doneJobs", () => purgeDoneJobs(now)],
     ["signIns", () => purgeEndedSignIns(now)],
+    ["emptySearches", () => purgeEmptySearches(now)],
     // For staff to see the cron still runs (/admin/system).
     ["heartbeat", () => recordHeartbeat(CRON_TICK, now)],
   ];

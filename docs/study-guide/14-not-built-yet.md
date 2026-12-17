@@ -134,7 +134,7 @@ Each ADR lists what it chose not to build "now". In one place:
 
 **Feature ideas** collected on 22 October from other grocers (roadmap section 10), none decided or scheduled; a picked idea becomes a batch with its own ADR:
 
-- First picks: QR Ph, InstaPay and Maya payments; changing an Order before Picking; pickup at the Hub; a delivery membership; a report of searches that found nothing.
+- First picks: QR Ph, InstaPay and Maya payments; changing an Order before Picking; pickup at the Hub; a delivery membership. The report of searches that found nothing is built ([ADR 0024](../adr/0024-searches-that-found-nothing.md)).
 - Strong for the Philippine market: multi-buy and bundles ("Buy 1 Take 1", sinigang sets), loyalty points, payday and seasonal campaigns, repeat Orders from a Shopping List, the Senior Citizen and PWD discount.
 - Delivery and trust: live Order progress, the Rider's arrival time and photo proof, Viber or Messenger messages, fuller Product pages.
 - Later: buy now pay later, pasting a shopping list, barcode scanning for Pickers, grouping deliveries into Rider routes.

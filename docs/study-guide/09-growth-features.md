@@ -216,23 +216,35 @@ The **Funnel** ([glossary](../../GLOSSARY.md#shop)) counts four shopping steps p
 
 Not built: Vercel Analytics (waits for hosting), journeys per visitor.
 
+## 9.11 Searches that found nothing ([ADR 0024](../adr/0024-searches-that-found-nothing.md))
+
+An **Empty Search** ([glossary](../../GLOSSARY.md#catalogue)) is a search on the shop that found no Product, even after the one-typo correction. Staff read the words to decide what to start selling.
+
+- The search page sends the words once as a **beacon**, as the Funnel does (`CountEmptySearch` in `src/components/count-step.tsx`), to `/api/search/empty`. The route searches again and counts only words that still find nothing, so nobody can put a Product we sell on the list; at most 30 per minute per IP. `countEmptySearch` in `src/lib/empty-searches.ts` lowercases the words, collapses spaces and adds one to that day's row in `empty_searches` with the same kind of atomic upsert as the Funnel.
+- Why not count on the server while the page renders? Next.js renders the search results more than once per request (2 times in a production build), so one search would count twice.
+- **The words, never who**: no account, cookie or IP. A shopper could still type a name or a number, so the words count as personal data at worst: the privacy page says we keep them, why, and for 90 days, and the cron tick deletes older days (`purgeEmptySearches`).
+- The daily report lists the 20 most searched words over its 7 days, most first.
+
+Not built: a link from a word to adding a Product or a Search Synonym; out-of-stock results are not counted (Stock Alerts cover those).
+
 ## Where to look in the code
 
-| Feature              | Files                                                                                                                                                                                                      |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Recipes, Articles    | `src/modules/content/`, `src/app/admin/recipes/`, `src/app/[lang]/recipes/`, `src/lib/servings.ts`                                                                                                         |
-| Adding many lines    | `src/modules/cart/internal/add.ts`, `src/app/[lang]/cart/fill.ts`                                                                                                                                          |
-| Reorder, Buy again   | `src/modules/orders/internal/again.ts`, `src/components/home/buy-again.tsx`                                                                                                                                |
-| Shopping Lists       | `src/modules/cart/internal/lists.ts`, `src/app/[lang]/account/lists/`                                                                                                                                      |
-| Cart Reminders       | `src/modules/cart/internal/reminders.ts`, `src/lib/signed.ts`, `src/app/[lang]/stop/[token]/`                                                                                                              |
-| Stock Alerts         | `src/modules/inventory/internal/alerts.ts`                                                                                                                                                                 |
-| Promotions, Vouchers | `src/modules/pricing/internal/promotions.ts`, `vouchers.ts`, `src/app/admin/promotions/`, `src/app/admin/vouchers/`                                                                                        |
-| Referrals            | `src/modules/customers/internal/referrals.ts`, `src/app/[lang]/r/`, `src/app/[lang]/account/invite/`                                                                                                       |
-| Freshness Claims     | `src/modules/claims/`, `src/app/[lang]/orders/[orderNo]/claim/`, `src/app/admin/claims/`                                                                                                                   |
-| Filipino             | `src/i18n/`, `src/proxy.ts`, `src/components/link.tsx`                                                                                                                                                     |
-| Installable app      | `src/app/manifest.ts`, `src/app/icon.tsx`, `public/sw.js`, `src/components/shell/installable.tsx`                                                                                                          |
-| Funnel               | `src/lib/funnel.ts`, `src/app/api/events/route.ts`, `src/components/count-step.tsx`                                                                                                                        |
-| The tests            | `tests/db/content.test.ts`, `retention.test.ts`, `promotions.test.ts`, `claims.test.ts`, `funnel.test.ts`; `e2e/recipes.spec.ts`, `retention.spec.ts`, `offers.spec.ts`, `filipino.spec.ts`, `app.spec.ts` |
+| Feature              | Files                                                                                                                                                                                                                                |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Recipes, Articles    | `src/modules/content/`, `src/app/admin/recipes/`, `src/app/[lang]/recipes/`, `src/lib/servings.ts`                                                                                                                                   |
+| Adding many lines    | `src/modules/cart/internal/add.ts`, `src/app/[lang]/cart/fill.ts`                                                                                                                                                                    |
+| Reorder, Buy again   | `src/modules/orders/internal/again.ts`, `src/components/home/buy-again.tsx`                                                                                                                                                          |
+| Shopping Lists       | `src/modules/cart/internal/lists.ts`, `src/app/[lang]/account/lists/`                                                                                                                                                                |
+| Cart Reminders       | `src/modules/cart/internal/reminders.ts`, `src/lib/signed.ts`, `src/app/[lang]/stop/[token]/`                                                                                                                                        |
+| Stock Alerts         | `src/modules/inventory/internal/alerts.ts`                                                                                                                                                                                           |
+| Promotions, Vouchers | `src/modules/pricing/internal/promotions.ts`, `vouchers.ts`, `src/app/admin/promotions/`, `src/app/admin/vouchers/`                                                                                                                  |
+| Referrals            | `src/modules/customers/internal/referrals.ts`, `src/app/[lang]/r/`, `src/app/[lang]/account/invite/`                                                                                                                                 |
+| Freshness Claims     | `src/modules/claims/`, `src/app/[lang]/orders/[orderNo]/claim/`, `src/app/admin/claims/`                                                                                                                                             |
+| Filipino             | `src/i18n/`, `src/proxy.ts`, `src/components/link.tsx`                                                                                                                                                                               |
+| Installable app      | `src/app/manifest.ts`, `src/app/icon.tsx`, `public/sw.js`, `src/components/shell/installable.tsx`                                                                                                                                    |
+| Funnel               | `src/lib/funnel.ts`, `src/app/api/events/route.ts`, `src/components/count-step.tsx`                                                                                                                                                  |
+| Empty Searches       | `src/lib/empty-searches.ts`, `src/app/api/search/empty/route.ts`, `src/components/count-step.tsx`, `src/app/admin/report/page.tsx`                                                                                                   |
+| The tests            | `tests/db/content.test.ts`, `retention.test.ts`, `promotions.test.ts`, `claims.test.ts`, `funnel.test.ts`, `empty-searches.test.ts`; `e2e/recipes.spec.ts`, `retention.spec.ts`, `offers.spec.ts`, `filipino.spec.ts`, `app.spec.ts` |
 
 ## Check yourself
 
@@ -246,6 +258,12 @@ The count the Recipe gives for the chosen servings, capped by stock. `addRecipeT
 <summary>Why is the Cart Reminder's mark (<code>reminded_at</code>) written in the same transaction as the job?</summary>
 
 So the two happen together. If the mark were saved but the job lost, the Customer would never be reminded; if the job were saved without the mark, the next tick could queue a second reminder.
+</details>
+
+<details>
+<summary>A shopper searches "ube halaya" and finds nothing, then reloads the page twice. What does the daily report show?</summary>
+
+"ube halaya" searched 3 times that day. The page counts each time it is shown with no results, and it stores only the words and the count, so it cannot tell one shopper reloading from three shoppers.
 </details>
 
 <details>

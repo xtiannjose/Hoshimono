@@ -10,7 +10,8 @@ Resume here: read this section, then the batch named first under Next.
 
 **Done**
 
-- 17 Dec, `chore/vite-8.3.7`: `vite` 8.3.4 to 8.4.4 for a critical Dependabot alert (GHSA-p4f5-76q4-ffq7: a Vite dev server reachable from the network allows remote code execution). Vite is a dev tool here, pulled in by Vitest and `@vitejs/plugin-react`; the shop itself builds with Next.js. Its bundler `rolldown` moves from 1.2.14 to 1.5.1.
+- 17 Dec, `feat/searches-found-nothing` ([ADR 0024](adr/0024-searches-that-found-nothing.md)): the first feature idea picked. When a search finds nothing, the search page counts its words per Manila day, with nothing about who (`empty_searches`, `src/lib/empty-searches.ts`); the cron tick deletes days older than 90; the daily report lists the 20 most searched over its 7 days; the privacy page says so. The report starts empty and fills from the day this ships.
+- 17 Dec, PR #28 (`chore/vite-8.3.7`): `vite` 8.3.4 to 8.4.4 for a critical Dependabot alert (GHSA-p4f5-76q4-ffq7: a Vite dev server reachable from the network allows remote code execution). Vite is a dev tool here, pulled in by Vitest and `@vitejs/plugin-react`; the shop itself builds with Next.js. Its bundler `rolldown` moves from 1.2.14 to 1.5.1.
 - 16 Dec, PR #27 (`chore/security-upgrades`): Next.js and `eslint-config-next` 16.4.2 to 16.4.6 for 13 Dependabot alerts (cache disclosure and poisoning with `use cache`, response injection, an HttpOnly cookie exposed through an internal header, an SVG bypass in image optimisation); `shadcn` 4.24.1 and `typescript-eslint` 8.76.0 bring `minimatch` 11.0.13, and `cross-spawn` goes to 7.1.2 (four alerts, dev tools only); `npm audit fix` moved `sharp`'s `semver` to 7.8.6. One advisory is left, `effect` inside Prisma's CLI, with no fix yet (Next, item 2).
 - 6 to 14 Nov, three pull requests on `main`:
   - PR #23 (6 Nov): `phase-6/staff-gaps-2` ([ADR 0023](adr/0023-money-given-back-outside-the-app.md)), described below.
@@ -53,7 +54,7 @@ Resume here: read this section, then the batch named first under Next.
 - Batch 5.1 (PR #19): Recipes and Articles, written by a new Content Editor role without code ([ADR 0013](adr/0013-recipes-articles-and-content-editors.md)). Also fixes a first-sign-in race that could leave the admin menu empty.
 - Batch 4.4 (PR #18): stock taken at `picked` and returned on a late cancel, the stock screens, the weekly Slot schedule and Zone fees, the daily report, the pick sheet and delivery receipt ([ADR 0012](adr/0012-stock-slots-reports-receipts.md)). Every Phase 4 batch is built.
 
-**Where the code lives:** GitHub again (`origin`, github.com/xtiannjose/Hoshimono). On 1 Nov the owner merged the stacked branches through PR #22 (`phase-6/staff-gaps`), then PRs #23 to #25 by 14 Nov and PRs #26 and #27 on 16 Dec, so `main` (`e35ba96`) holds every branch listed above except `chore/vite-8.3.7`, which waits for review. The Google Drive bundle (`npm run backup`, [06-SETUP.md](06-SETUP.md) section 11) stays as a second copy.
+**Where the code lives:** GitHub again (`origin`, github.com/xtiannjose/Hoshimono). On 1 Nov the owner merged the stacked branches through PR #22 (`phase-6/staff-gaps`), then PRs #23 to #25 by 14 Nov, PRs #26 and #27 on 16 Dec and PR #28 on 17 Dec, so `main` (`80d4021`) holds every branch listed above except `feat/searches-found-nothing`, which waits for review. The Google Drive bundle (`npm run backup`, [06-SETUP.md](06-SETUP.md) section 11) stays as a second copy.
 
 **Current phase:** 6, Launch hardening: everything that needs no outside account is done. Phase 5 is done. Phase 4 waits on the dry run with people (the simulated one passed). Phase 3 closed on 21 Oct against the stand-in provider; its PayMongo test-mode run moved to Batch 6.3.
 
@@ -63,7 +64,7 @@ Every open task, 16 Dec. The business tracks and the owner's to-dos are under "W
 
 Development, no account needed:
 
-1. Review and merge the `chore/vite-8.3.7` pull request (the Vite security fix).
+1. Review and merge the `feat/searches-found-nothing` pull request.
 2. Watch: the `effect` advisory (GHSA-7589-6fvf-x4pw, high, a ReDoS in `Schema.TemplateLiteral`) inside Prisma's config loader. No Prisma 7 release has a fix yet (`@prisma/config` pins `effect 3.20.0`), and npm's suggested fix is a downgrade to Prisma 6. Recheck on each Prisma upgrade.
 3. Watch: a missing Product or Category still answers 200, rechecked on Next.js 16.4.6 on 16 Dec (section 9). Recheck on each Next.js upgrade.
 
@@ -90,7 +91,7 @@ Launch:
 
 When the owner picks them:
 
-16. Feature ideas from other grocery shops (section 10, "Feature ideas", unscheduled; first picks: QR Ph, InstaPay and Maya; changing an Order after it is placed; pickup at the Hub; a delivery membership; a report of searches that found nothing). The runbook's "Things the app cannot do yet" now lists only what needs an account or a rule change ([docs/runbook.md](runbook.md)).
+16. Feature ideas from other grocery shops (section 10, "Feature ideas", unscheduled; first picks: QR Ph, InstaPay and Maya; changing an Order after it is placed; pickup at the Hub; a delivery membership. The report of searches that found nothing is built). The runbook's "Things the app cannot do yet" now lists only what needs an account or a rule change ([docs/runbook.md](runbook.md)).
 
 **Waiting on the owner**
 
@@ -523,7 +524,7 @@ Collected on 22 Oct from what other online grocers offer (MetroMart, GrabMart, p
 - [ ] **Change an Order after placing it**, until picking starts (add items, change counts). Today a Customer can only cancel. Tesco lets shoppers amend until a cutoff. Touches the price, stock and Payment of a placed Order (ADR 0008 for online payments). Large.
 - [ ] **Pickup at the Hub** (click and collect): a Slot kind with no delivery fee and a counter handover with the Delivery PIN. SM Markets offers pickup. Medium. Needs a pickup counter at the Hub.
 - [ ] **Delivery membership**: a monthly fee for free delivery over a minimum (MetroMart's pass, Tesco's Delivery Saver). Steady income and loyalty; builds on Vouchers and pricing (ADR 0015). Large: recurring billing needs the payment provider.
-- [ ] **Searches that found nothing**, a report for staff: what shoppers look for that we do not sell, to guide stocking. Uses the search data we have. Small.
+- [x] **Searches that found nothing**, a report for staff: what shoppers look for that we do not sell, to guide stocking. Small. 17 Dec: built on the daily report ([ADR 0024](adr/0024-searches-that-found-nothing.md)); the app recorded no searches before, so it counts them from then on, words only, kept 90 days.
 
 **Strong for the Philippine market**
 
