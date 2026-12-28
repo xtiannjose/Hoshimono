@@ -26,6 +26,10 @@ _Avoid_: Variable-weight item, catch-weight, loose item
 How VAT applies to a Product: vatable (12% included in the price), VAT-exempt (fresh and unprocessed food), or zero-rated.
 _Avoid_: Tax code, tax type, VAT flag
 
+**Qualifying Product**:
+A Product the law counts among basic necessities and prime commodities, so the Senior and PWD Discount applies to it ([ADR 0025](docs/adr/0025-launch-specification.md)).
+_Avoid_: BNPC item (outside legal text), essential, discountable item
+
 **Promotion**:
 A time-boxed price reduction on chosen Products or Categories: a percent or a peso amount off each unit. While it runs it is the shelf price ([ADR 0015](docs/adr/0015-promotions-vouchers-referrals.md)).
 _Avoid_: Sale, deal, discount (use Voucher for code-based reductions)
@@ -41,6 +45,10 @@ _Avoid_: Zero-result search, failed search, missed search
 **Voucher**:
 A code a customer enters to reduce an Order total (a percent or peso off the goods) or to make delivery free, with its own eligibility rules and usage limits. One per Order, on top of Promotions.
 _Avoid_: Coupon, promo code
+
+**Senior and PWD Discount**:
+The 5% the law gives a Senior Citizen or a person with disability on Qualifying Products, up to a weekly cap, for a Customer with an approved Discount ID. On a line it replaces a Promotion when it saves more, never adds to it ([ADR 0025](docs/adr/0025-launch-specification.md)).
+_Avoid_: SC/PWD discount, senior discount (it covers PWD too), special discount
 
 ### Buying
 
@@ -93,7 +101,7 @@ A message from the payment provider about a Payment, kept exactly once however m
 _Avoid_: Callback, notification (for provider webhooks)
 
 **Refund**:
-Money going back to the Customer on a Payment made online: all of it when a paid Order is cancelled or money arrives after cancellation, or the difference once picked. Sent at most once.
+Money going back to the Customer on a Payment made online: all of it when a paid Order is cancelled or money arrives after cancellation, the difference once picked, an approved Freshness Claim, or an amount an Admin sends with a written reason ([ADR 0025](docs/adr/0025-launch-specification.md)). Sent at most once.
 _Avoid_: Reversal, chargeback (a chargeback is the bank's, not ours)
 
 **Final Total**:
@@ -219,7 +227,7 @@ Stock taken off the shelf because it spoiled, broke or went missing, always with
 _Avoid_: Wastage, loss (as a stock reason)
 
 **Freshness Claim**:
-A Customer's report, within 24 hours of delivery, that an Order Line was spoiled, damaged, missing or the wrong item. Staff approve it (refund to GCash or card, or a Voucher for a cash Order) or reject it with a reason ([ADR 0016](docs/adr/0016-freshness-claims.md)).
+A Customer's report, within 24 hours of delivery, that an Order Line was spoiled, damaged, missing or the wrong item. Staff approve it (a Refund to GCash or card; for a cash Order, a Voucher or a GCash or bank transfer, as the Customer chose) or reject it with a reason ([ADR 0016](docs/adr/0016-freshness-claims.md), [ADR 0025](docs/adr/0025-launch-specification.md)).
 _Avoid_: Complaint, return, ticket
 
 ### Shop
@@ -246,10 +254,14 @@ _Avoid_: Writer, blogger, CMS user
 A saved delivery location for a Customer, including landmark and delivery notes, resolved to a Zone.
 _Avoid_: Location, delivery point
 
+**Discount ID**:
+A Senior Citizen or PWD ID a Customer saves on their account (name, number, photo). Staff approve it before the Senior and PWD Discount applies, and the Rider sees it at the door.
+_Avoid_: Senior card, eligibility, proof
+
 **Referral**:
 A reward granted to a Customer when someone they invited completes a first Order: a ₱100 Voucher for each of them.
+_Avoid_: Invite bonus, affiliate
 
 **Referral Code**:
 A Customer's own code, shared as a link (`/r/<code>`), that links a new Customer to them.
 _Avoid_: Invite code, promo code
-_Avoid_: Invite bonus, affiliate

@@ -4,13 +4,14 @@ Status: v0.3, 2026-10-19. This is the build plan: what we build, in which order,
 
 Estimates assume **one full-time developer working with Claude Code**, starting **Monday 19 October 2026**. Dates are indicative and show order and size, not promises. A batch is 2 to 5 working days and should land as **one branch**.
 
-## 0. Where we are (updated 2026-12-17)
+## 0. Where we are (updated 2026-12-28)
 
 Resume here: read this section, then the batch named first under Next.
 
 **Done**
 
-- 17 Dec, `chore/next-16.5.2`: Next.js and `eslint-config-next` 16.4.6 to 16.5.2, a security release (five high and three moderate advisories, among them an authorization bypass in the proxy through repeated query parameters, credentials leaked through Server Action redirects, and denial of service through HEAD requests to streaming Route Handlers and through image optimisation). `sharp` moves to 0.35.6 and Next.js adds `@next/safe-image-optimization`. A missing Product or Category still answers 200.
+- 28 Dec, `docs/prd-v1` ([ADR 0025](adr/0025-launch-specification.md)): the owner settled every open product and launch question (business, tax, Hub and Zones, fees, Slots, Riders, providers, support, the Senior and PWD Discount, launch months). The PRD is v1.0: the app as built plus those decisions, with a status on every requirement. Three build items came out of it (Next, items 1 to 3).
+- 17 Dec, PR #30 (`chore/next-16.5.2`, merged as `2ff95ff`): Next.js and `eslint-config-next` 16.4.6 to 16.5.2, a security release (five high and three moderate advisories, among them an authorization bypass in the proxy through repeated query parameters, credentials leaked through Server Action redirects, and denial of service through HEAD requests to streaming Route Handlers and through image optimisation). `sharp` moves to 0.35.6 and Next.js adds `@next/safe-image-optimization`. A missing Product or Category still answers 200.
 - 17 Dec, PR #29 (`feat/searches-found-nothing`, [ADR 0024](adr/0024-searches-that-found-nothing.md)): the first feature idea picked. When a search finds nothing, the search page counts its words per Manila day, with nothing about who (`empty_searches`, `src/lib/empty-searches.ts`); the cron tick deletes days older than 90; the daily report lists the 20 most searched over its 7 days; the privacy page says so. The report starts empty and fills from the day this ships.
 - 17 Dec, PR #28 (`chore/vite-8.3.7`): `vite` 8.3.4 to 8.4.4 for a critical Dependabot alert (GHSA-p4f5-76q4-ffq7: a Vite dev server reachable from the network allows remote code execution). Vite is a dev tool here, pulled in by Vitest and `@vitejs/plugin-react`; the shop itself builds with Next.js. Its bundler `rolldown` moves from 1.2.14 to 1.5.1.
 - 16 Dec, PR #27 (`chore/security-upgrades`): Next.js and `eslint-config-next` 16.4.2 to 16.4.6 for 13 Dependabot alerts (cache disclosure and poisoning with `use cache`, response injection, an HttpOnly cookie exposed through an internal header, an SVG bypass in image optimisation); `shadcn` 4.24.1 and `typescript-eslint` 8.76.0 bring `minimatch` 11.0.13, and `cross-spawn` goes to 7.1.2 (four alerts, dev tools only); `npm audit fix` moved `sharp`'s `semver` to 7.8.6. One advisory is left, `effect` inside Prisma's CLI, with no fix yet (Next, item 2).
@@ -55,53 +56,56 @@ Resume here: read this section, then the batch named first under Next.
 - Batch 5.1 (PR #19): Recipes and Articles, written by a new Content Editor role without code ([ADR 0013](adr/0013-recipes-articles-and-content-editors.md)). Also fixes a first-sign-in race that could leave the admin menu empty.
 - Batch 4.4 (PR #18): stock taken at `picked` and returned on a late cancel, the stock screens, the weekly Slot schedule and Zone fees, the daily report, the pick sheet and delivery receipt ([ADR 0012](adr/0012-stock-slots-reports-receipts.md)). Every Phase 4 batch is built.
 
-**Where the code lives:** GitHub again (`origin`, github.com/xtiannjose/Hoshimono). On 1 Nov the owner merged the stacked branches through PR #22 (`phase-6/staff-gaps`), then PRs #23 to #25 by 14 Nov, PRs #26 and #27 on 16 Dec and PRs #28 and #29 on 17 Dec, so `main` (`e6156af`) holds every branch listed above except `chore/next-16.5.2`, which waits for review. The Google Drive bundle (`npm run backup`, [06-SETUP.md](06-SETUP.md) section 11) stays as a second copy.
+**Where the code lives:** GitHub again (`origin`, github.com/xtiannjose/Hoshimono). On 1 Nov the owner merged the stacked branches through PR #22 (`phase-6/staff-gaps`), then PRs #23 to #25 by 14 Nov, PRs #26 and #27 on 16 Dec, PRs #28 and #29 on 17 Dec and PR #30 after it, so `main` (`2ff95ff`) holds every branch listed above except `docs/prd-v1`. The Google Drive bundle (`npm run backup`, [06-SETUP.md](06-SETUP.md) section 11) stays as a second copy.
 
 **Current phase:** 6, Launch hardening: everything that needs no outside account is done. Phase 5 is done. Phase 4 waits on the dry run with people (the simulated one passed). Phase 3 closed on 21 Oct against the stand-in provider; its PayMongo test-mode run moved to Batch 6.3.
 
 **Next, in order**
 
-Every open task, 17 Dec. The business tracks and the owner's to-dos are under "Waiting on the owner" below.
+Every open task, 28 Dec. The business tracks and the owner's to-dos are under "Waiting on the owner" below. The launch targets and the facts the shop runs on are in [01-PRD.md](01-PRD.md) sections 2 and 12.
 
-Development, no account needed:
+Development, no account needed (launch additions from [ADR 0025](adr/0025-launch-specification.md), test-first):
 
-1. Review and merge the `chore/next-16.5.2` pull request.
-2. Watch: the `effect` advisory (GHSA-7589-6fvf-x4pw, high, a ReDoS in `Schema.TemplateLiteral`) inside Prisma's config loader. No Prisma release has a fix yet (17 Dec: `@prisma/config` still pins `effect 3.20.0`, in 7.10.1 and in 8.0.0-rc.43, which npm now tags `latest`), and npm's suggested fix is a downgrade to Prisma 6. Recheck on each Prisma upgrade.
-3. Watch: a missing Product or Category still answers 200, rechecked on Next.js 16.5.2 on 17 Dec (section 9). Recheck on each Next.js upgrade.
+1. The Senior and PWD Discount (PRD CHK-6, ACC-13, ADM-16; ADR 0025 points 13 to 16): Discount IDs saved by the Customer and approved by staff, Qualifying Products per Category with a per-Product override, 5% up to a weekly cap set in the admin (Monday to Sunday, Manila), the better of the Promotion or the 5% per line, a Voucher still applies, the Rider sees the ID. Its own ADR for what this one leaves open, such as receipt lines.
+2. Admin Refund from the Order page (PRD ADM-15; ADR 0025 point 9): any reason, a written reason, never more than is left of the payment, audited, the Customer told. Then remove item 4 from the runbook's "Things the app cannot do yet".
+3. Payback choice for cash-Order Claims (PRD ACC-12; ADR 0025 point 12): Voucher, GCash or bank transfer chosen when filing; staff record the transfer with the ADR 0023 tool within 2 working days; the Customer told.
+4. Watch: the `effect` advisory (GHSA-7589-6fvf-x4pw, high, a ReDoS in `Schema.TemplateLiteral`) inside Prisma's config loader. No Prisma release has a fix yet (28 Dec: `@prisma/config` 8.0.1, now npm `latest`, still pins `effect 3.20.0`), and npm's suggested fix is a downgrade to Prisma 6. Recheck on each Prisma upgrade.
+5. Watch: a missing Product or Category still answers 200, rechecked on Next.js 16.5.2 on 17 Dec (section 9). Next.js 16.5.3 is out (28 Dec): recheck on it.
 
 Needs people:
 
-4. The Phase 4 dry run with people ([docs/dry-run.md](dry-run.md)): 20 Orders, one Picker, one Rider, no developer help. This closes Phase 4.
-5. A native speaker checks the Filipino in `src/i18n/fil.ts` (ADR 0017, ADR 0019).
-6. A lawyer reviews the draft policy pages; the owner fills in `src/config/legal.ts`. The lawyer's questions are in the Batch 6.3 notes (section 10).
-7. The manual TalkBack and VoiceOver pass on real phones (Batch 6.2).
+6. The Phase 4 dry run with people ([docs/dry-run.md](dry-run.md)): 20 Orders, one Picker, one Rider, no developer help. This closes Phase 4.
+7. A native speaker checks the Filipino in `src/i18n/fil.ts` (ADR 0017, ADR 0019).
+8. A lawyer reviews the draft policy pages; the owner fills in `src/config/legal.ts`. The lawyer's questions are in the Batch 6.3 notes (section 10).
+9. The manual TalkBack and VoiceOver pass on real phones (Batch 6.2).
 
 Needs accounts, as they arrive:
 
-8. The PayMongo test-mode run (Batch 6.3) when the keys exist.
-9. Sentry and an uptime monitor on `/api/health?deep=1`.
-10. Neon: the dev database, its restore drill, point-in-time restore and a daily copy off Neon.
-11. Vercel: the load test on a preview, from outside; the Pro plan before launch, with the cron back to every minute.
-12. Cloudflare R2, so uploaded photos show under `next start`.
-13. Resend for email, the SMS sender for codes and Order texts, Google sign-in keys and a maps pin for addresses (Batch 0.4).
-14. The production domain and email DNS (SPF, DKIM, DMARC).
+10. The PayMongo test-mode run (Batch 6.3) when the keys exist.
+11. Sentry and an uptime monitor on `/api/health?deep=1`.
+12. Neon: the dev database, its restore drill, point-in-time restore and a daily copy off Neon.
+13. Vercel: the load test on a preview, from outside; the Pro plan before launch, with the cron back to every minute.
+14. Cloudflare R2, so uploaded photos show under `next start`.
+15. Resend for email, Semaphore for codes and Order texts, Google sign-in keys and a Google Maps pin for addresses (Batch 0.4; ADR 0025 point 17).
+16. The production domain (`hoshimono.ph`, `hoshimono.com` redirecting) and email DNS (SPF, DKIM, DMARC).
 
 Launch:
 
-15. The soft launch to friends and family in one Zone for two weeks, then the public launch to all Zones (section 10).
+17. The soft launch to friends and family in Pasig and Mandaluyong for two weeks (target March 2027, 8 Orders per Slot), then the public launch to all Zones (target April 2027). See PRD section 12.
 
-When the owner picks them:
+After launch:
 
-16. Feature ideas from other grocery shops (section 10, "Feature ideas", unscheduled; first picks: QR Ph, InstaPay and Maya; changing an Order after it is placed; pickup at the Hub; a delivery membership. The report of searches that found nothing is built). The runbook's "Things the app cannot do yet" now lists only what needs an account or a rule change ([docs/runbook.md](runbook.md)).
+18. QR Ph and Maya (PRD CHK-7, needs the PayMongo account only), then pickup at the Hub (PRD CHK-8). Changing an Order after it is placed and a delivery membership come later; the other feature ideas stay unscheduled (section 10). The report of searches that found nothing is built. The runbook's "Things the app cannot do yet" now lists only what needs an account or a rule change ([docs/runbook.md](runbook.md)).
 
 **Waiting on the owner**
 
 - At the end of each work session: commit and push the branch to GitHub; `npm run backup` keeps the Google Drive copy current (upload `hoshimono.bundle` by hand if Google Drive for desktop is not installed, [06-SETUP.md](06-SETUP.md) section 11).
-- PayMongo test account: `PAYMONGO_SECRET_KEY` and the webhook endpoint's secret as `PAYMONGO_WEBHOOK_SECRET` (no "Hold then Capture" needed: ADR 0008 charges the estimate). Start PayMongo business verification now: it takes weeks and blocks live payments.
+- This week (ADR 0025 point 19): start PayMongo business verification and the business registration (One Person Corporation with the SEC, then BIR and the Mayor's permit). Both take weeks and set the launch month.
+- PayMongo test account: `PAYMONGO_SECRET_KEY` and the webhook endpoint's secret as `PAYMONGO_WEBHOOK_SECRET` (no "Hold then Capture" needed: ADR 0008 charges the estimate).
 - Before launch, on the Vercel Pro plan: set the cron in `vercel.json` back to `* * * * *` (PR #25 made it daily for Hobby).
 - Delete the stale branches `phase-1/close-out` and `phase-2/pricing-core` (agents may not delete branches).
-- The accountant and owner questions in ADR 0007 (VAT registration, Tax Class per Category, real Zone fees, Senior Citizen and PWD discount).
-- Business tracks in section 11; after PayMongo: SMS sender ID, BIR and VAT, Hub, Riders.
+- The accountant: the Tax Class per Category (ADR 0007 item 2), and confirm ADR 0025 points 2, 3 and 13 to 16 (One Person Corporation, VAT-registered from launch, the Senior and PWD Discount's rate, cap, stacking and receipt lines). The lawyer: the Discount ID check online (ADR 0025 point 14) with the Batch 6.3 questions.
+- Business tracks in section 11: the Hub site in Pasig, 2 or 3 suppliers, 200 hero photos, 2 or 3 contracted Riders for the soft launch, the Semaphore sender ID, the support phone line and email, the Facebook page.
 - Dev machine: `npm i -g @playwright/cli ui-ux-pro-max-cli`; Motion+ sign-in through `/mcp` only if the paid plan is wanted.
 
 **Local setup when resuming**
@@ -114,6 +118,8 @@ When the owner picks them:
 - Commit with the laptop quiet. The pre-commit hook runs every Vitest file, and at full CPU each database test's setup (`resetDb` plus the seed) passes Vitest's 10-second hook limit; a reset that timed out then deadlocks the next file (`40P01`). On 16 Dec the laptop sat at 90 to 100% CPU, so PRs #26 and #27 went in with `--no-verify` at the owner's OK, and CI ran the checks.
 
 ## 1. Timeline at a glance
+
+The plan as written on 19 October; the build ran well ahead of it, and the accounts and business tracks behind it (section 11). The current targets are a soft launch in March 2027 and the public launch in April 2027 ([01-PRD.md](01-PRD.md) section 12, [ADR 0025](adr/0025-launch-specification.md)).
 
 | Weeks      | Dates (2026 to 2027) | Phase                        | Milestone at the end                                                  |
 | ---------- | -------------------- | ---------------------------- | --------------------------------------------------------------------- |
@@ -153,9 +159,9 @@ Checked against `package.json` and the code on 2026-10-28. "Now" is what the cod
 | Auth            | Better Auth                                                                                                                                                                        | Customer OTP, email magic link, Google; staff roles                                                                                            | Phase 0 shell, Phase 2 Customers, Phase 4 staff |
 | Payments        | PayMongo behind `PaymentProvider`; a `fake` provider for development and e2e                                                                                                       | GCash, cards, refunds via hosted checkout ([ADR 0003](adr/0003-payment-provider-interface.md))                                                 | Phase 3                                         |
 | Email           | Now: a console provider behind `notifications`. Planned: Resend, when the account exists. React Email is not used                                                                  | Order confirmations and updates as plain-text templates                                                                                        | Phase 2                                         |
-| SMS             | Now: a console provider behind `notifications`. Planned: Semaphore or Twilio                                                                                                       | OTP, order and Substitution messages                                                                                                           | Phase 2                                         |
-| Media           | `MediaStore` and `next/image`. Now: local disk (development only). Planned: Cloudflare R2 and a CDN                                                                                | Product photos converted to WebP/AVIF at the right sizes                                                                                       | Phase 1                                         |
-| Maps            | Planned: a geocoding and map pin provider (not chosen yet)                                                                                                                         | Address pin. For now Zones match by city and barangay name                                                                                     | Phase 2                                         |
+| SMS             | Now: a console provider behind `notifications`. Planned: Semaphore (ADR 0025)                                                                                                      | OTP, order and Substitution messages                                                                                                           | Phase 2                                         |
+| Media           | `MediaStore` and `next/image`. Now: local disk (development only). Planned: Cloudflare R2 and a CDN (ADR 0025)                                                                     | Product photos converted to WebP/AVIF at the right sizes                                                                                       | Phase 1                                         |
+| Maps            | Planned: Google Maps Platform for the Address pin (ADR 0025)                                                                                                                       | Address pin. For now Zones match by city and barangay name                                                                                     | Phase 2                                         |
 | Jobs            | `jobs` table + Vercel Cron calling `/api/cron/[job]`                                                                                                                               | Expire holds and unpaid Orders, retry notices, reminders                                                                                       | Phase 2                                         |
 | Rate limits     | Postgres table (ADR 0006)                                                                                                                                                          | OTP, login and checkout limits                                                                                                                 | Phase 2                                         |
 | Admin tables    | Plain HTML tables. TanStack Table is not used                                                                                                                                      | Admin lists                                                                                                                                    | Phase 1                                         |
@@ -178,21 +184,21 @@ Checked against `package.json` and the code on 2026-10-28. "Now" is what the cod
 
 ## 4. Decisions due along the way
 
-| Decision                                                        | Options                                                                                                                              | Decide in   |
-| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ----------- |
-| Postgres host                                                   | **Decided: Neon**, see [ADR 0005](adr/0005-neon-postgres-host.md)                                                                    | Done        |
-| Object storage and CDN                                          | Default Cloudflare R2 ([06-SETUP.md](06-SETUP.md)); alternatives Vercel Blob, S3 + CloudFront                                        | Batch 1.4   |
-| Maps and geocoding                                              | Google Maps, Mapbox or similar                                                                                                       | Batch 2.3   |
-| SMS provider                                                    | Semaphore or Twilio                                                                                                                  | Batch 2.5   |
-| Rate-limit store                                                | Postgres-based, decided in [ADR 0006](adr/0006-postgres-rate-limit-store.md)                                                         | Batch 2.6   |
-| Payment provider                                                | **Decided: PayMongo**, see [ADR 0003](adr/0003-payment-provider-interface.md)                                                        | Done        |
-| Weighed-item charging                                           | Card hold plus capture; wallet charge plus refund                                                                                    | Batch 3.3   |
-| Discounts, free-delivery Vouchers, thresholds after Picking     | **Decided ahead**, see [ADR 0007](adr/0007-pricing-rules-ahead-and-tax-to-confirm.md)                                                | Done        |
-| VAT registration and Tax Class per Category                     | Accountant answers ADR 0007 "To confirm" items 1 and 2                                                                               | Batch 4.4   |
-| Real Delivery Fees, Free-Delivery Thresholds and Order Minimums | Owner replaces the seed amounts, ADR 0007 item 3                                                                                     | Soft launch |
-| Senior Citizen and PWD discount                                 | Accountant: required for online sales at launch? ADR 0007 item 4                                                                     | Phase 6     |
-| PWA tooling and push                                            | **Decided**: our own small service worker, no web push yet ([ADR 0017](adr/0017-filipino-pwa-and-funnel.md))                         | Done        |
-| Load-test tool                                                  | **Decided**: our own Node scripts for now (`scripts/load-*`, [docs/load-test.md](load-test.md)); k6 once a preview deployment exists | Done        |
+| Decision                                                        | Options                                                                                                                              | Decide in     |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------- |
+| Postgres host                                                   | **Decided: Neon**, see [ADR 0005](adr/0005-neon-postgres-host.md)                                                                    | Done          |
+| Object storage and CDN                                          | **Decided: Cloudflare R2**, see [ADR 0025](adr/0025-launch-specification.md)                                                         | Done          |
+| Maps and geocoding                                              | **Decided: Google Maps Platform**, see [ADR 0025](adr/0025-launch-specification.md)                                                  | Done          |
+| SMS provider                                                    | **Decided: Semaphore**, see [ADR 0025](adr/0025-launch-specification.md)                                                             | Done          |
+| Rate-limit store                                                | Postgres-based, decided in [ADR 0006](adr/0006-postgres-rate-limit-store.md)                                                         | Batch 2.6     |
+| Payment provider                                                | **Decided: PayMongo**, see [ADR 0003](adr/0003-payment-provider-interface.md)                                                        | Done          |
+| Weighed-item charging                                           | Card hold plus capture; wallet charge plus refund                                                                                    | Batch 3.3     |
+| Discounts, free-delivery Vouchers, thresholds after Picking     | **Decided ahead**, see [ADR 0007](adr/0007-pricing-rules-ahead-and-tax-to-confirm.md)                                                | Done          |
+| VAT registration and Tax Class per Category                     | VAT-registered from launch (ADR 0025, to confirm); Tax Class per Category waits on the accountant (ADR 0007 item 2)                  | Before launch |
+| Real Delivery Fees, Free-Delivery Thresholds and Order Minimums | **Decided**: the seeded amounts, reviewed after 4 weeks ([ADR 0025](adr/0025-launch-specification.md))                               | Done          |
+| Senior Citizen and PWD discount                                 | **Decided**: in launch scope at 5%, to confirm ([ADR 0025](adr/0025-launch-specification.md) points 13 to 16)                        | Done          |
+| PWA tooling and push                                            | **Decided**: our own small service worker, no web push yet ([ADR 0017](adr/0017-filipino-pwa-and-funnel.md))                         | Done          |
+| Load-test tool                                                  | **Decided**: our own Node scripts for now (`scripts/load-*`, [docs/load-test.md](load-test.md)); k6 once a preview deployment exists | Done          |
 
 Record each hard-to-reverse choice as an ADR with `domain-modeling`.
 
@@ -507,8 +513,8 @@ Frontend:
 
 ### Soft launch and public launch (W20 to W22, from 1 Mar)
 
-- [ ] Soft launch to friends and family in one Zone for two weeks; daily fix list; then open (W20 to W21)
-- [ ] Public launch to all Zones (W22)
+- [ ] Soft launch to friends and family in Pasig and Mandaluyong for two weeks; daily fix list; then open (target March 2027)
+- [ ] Public launch to all Zones (target April 2027)
 
 **Exit criteria for Phase 6 and launch:** all non-functional targets in [01-PRD.md](01-PRD.md) section 7 are measured and met; restore drill completed; owner signs off after the soft launch with fewer than 3 Freshness Claims per 100 Orders.
 
@@ -522,9 +528,9 @@ Collected on 22 Oct from what other online grocers offer (MetroMart, GrabMart, p
 
 **First picks: a big gain on what is already built**
 
-- [ ] **More ways to pay: QR Ph, InstaPay and Maya.** We take cash, GCash and card. A 2026 Xendit study found 41% of Filipino shoppers who dropped a purchase lacked their preferred payment method; QR Ph and InstaPay are growing fastest. PayMongo supports them, so it extends ADR 0003. Medium. Needs the PayMongo account.
+- [ ] **More ways to pay: QR Ph, InstaPay and Maya.** Picked 28 Dec: QR Ph and Maya right after launch (ADR 0025, PRD CHK-7). We take cash, GCash and card. A 2026 Xendit study found 41% of Filipino shoppers who dropped a purchase lacked their preferred payment method; QR Ph and InstaPay are growing fastest. PayMongo supports them, so it extends ADR 0003. Medium. Needs the PayMongo account.
 - [ ] **Change an Order after placing it**, until picking starts (add items, change counts). Today a Customer can only cancel. Tesco lets shoppers amend until a cutoff. Touches the price, stock and Payment of a placed Order (ADR 0008 for online payments). Large.
-- [ ] **Pickup at the Hub** (click and collect): a Slot kind with no delivery fee and a counter handover with the Delivery PIN. SM Markets offers pickup. Medium. Needs a pickup counter at the Hub.
+- [ ] **Pickup at the Hub** (click and collect): picked 28 Dec, after QR Ph and Maya (PRD CHK-8). a Slot kind with no delivery fee and a counter handover with the Delivery PIN. SM Markets offers pickup. Medium. Needs a pickup counter at the Hub.
 - [ ] **Delivery membership**: a monthly fee for free delivery over a minimum (MetroMart's pass, Tesco's Delivery Saver). Steady income and loyalty; builds on Vouchers and pricing (ADR 0015). Large: recurring billing needs the payment provider.
 - [x] **Searches that found nothing**, a report for staff: what shoppers look for that we do not sell, to guide stocking. Small. 17 Dec: built on the daily report ([ADR 0024](adr/0024-searches-that-found-nothing.md)); the app recorded no searches before, so it counts them from then on, words only, kept 90 days.
 
@@ -534,7 +540,7 @@ Collected on 22 Oct from what other online grocers offer (MetroMart, GrabMart, p
 - [ ] **Loyalty points**: points per peso, spent as a Voucher (like SM's SMAC). Builds on the Voucher and Referral ledger. Medium.
 - [ ] **Payday and seasonal campaigns**: sales on the 15th and 30th, Christmas. Mostly scheduled Promotions plus bundles. Small once bundles exist.
 - [ ] **Repeat orders**: "every Saturday: rice, eggs, water", from a Shopping List on a schedule, with a reminder to confirm. Builds on Reorder and Shopping Lists (ADR 0014). Medium.
-- [ ] **Senior Citizen and PWD discount** (20% and VAT exemption on qualifying items). May be required by law: waits on the accountant (ADR 0007 item 4). Medium.
+- [ ] **Senior Citizen and PWD discount**: 5% on Qualifying Products up to a weekly cap (JAO 24-02; the 20% with VAT exemption is for medicines and restaurants). Moved into launch scope on 28 Dec ([ADR 0025](adr/0025-launch-specification.md)); section 0, Next, item 1. Medium.
 
 **Better delivery and trust**
 

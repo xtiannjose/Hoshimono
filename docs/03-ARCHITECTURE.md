@@ -22,7 +22,7 @@ Status: draft v0.1. Decisions that are expensive to reverse are recorded in [doc
    Staff (admin,  --->|  storefront      |
    picker, dispatch)  |  admin           |<--- Payment provider webhooks (Xendit/PayMongo)
                       |  API + webhooks  |---> Payment provider API (create/charge/refund)
-                      |  cron endpoints  |---> Email (Resend) and SMS (Semaphore/Twilio)
+                      |  cron endpoints  |---> Email (Resend) and SMS (Semaphore)
                       +------------------+---> Maps / geocoding (address pin)
                               |
                               +--> Sentry, analytics, uptime monitor

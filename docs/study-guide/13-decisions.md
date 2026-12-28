@@ -45,7 +45,7 @@ The ADRs fall into four groups:
 
 ### [0007](../adr/0007-pricing-rules-ahead-and-tax-to-confirm.md): Pricing rules decided ahead, and tax answers still owed
 
-**Decided** (by the owner on 19 October, ahead of the phases that needed them): an Order-level discount is spread over lines in proportion before VAT, the leftover centavo to the largest line, and never reduces the Delivery Fee; a free-delivery Voucher zeroes the fee and is not a discount; the Order Minimum and Free-Delivery Threshold are judged once, at Checkout, on estimated weights, and a lighter pick never adds a fee; the Senior Citizen and PWD discount is not built unless the accountant says it is required at launch. **Why:** so these rules would not be re-argued in Phases 4 and 5, and because charging a fee the Customer was told they would not pay breaks trust for small amounts. **Cost:** Hoshimono absorbs the fee when a pick drops below a threshold. **Still owed:** four answers (VAT registration; the Tax Class per Category, where frozen shrimp, dried fish, salt and raw sugar may be wrongly vatable in the seed; the real Zone fees; the Senior Citizen and PWD discount). Seed prices pair real brands with invented amounts and must not appear on a public preview (chapter 14).
+**Decided** (by the owner on 19 October, ahead of the phases that needed them): an Order-level discount is spread over lines in proportion before VAT, the leftover centavo to the largest line, and never reduces the Delivery Fee; a free-delivery Voucher zeroes the fee and is not a discount; the Order Minimum and Free-Delivery Threshold are judged once, at Checkout, on estimated weights, and a lighter pick never adds a fee; the Senior Citizen and PWD discount is not built unless the accountant says it is required at launch. **Why:** so these rules would not be re-argued in Phases 4 and 5, and because charging a fee the Customer was told they would not pay breaks trust for small amounts. **Cost:** Hoshimono absorbs the fee when a pick drops below a threshold. **Still owed:** the Tax Class per Category, where frozen shrimp, dried fish, salt and raw sugar may be wrongly vatable in the seed. On 28 December the owner answered the other three on their side ([ADR 0025](../adr/0025-launch-specification.md)): VAT-registered from launch, the seeded Zone fees as starting values, and the Senior Citizen and PWD discount in launch scope. Seed prices pair real brands with invented amounts and must not appear on a public preview (chapter 14).
 
 ### [0008](../adr/0008-weighed-items-online-and-refunds.md): Weighed items paid online, and how refunds work
 
@@ -95,19 +95,23 @@ The ADRs fall into four groups:
 
 **Decided** (owner, 17 December, with some defaults): when a search finds nothing, the page's beacon counts its words per Manila day with nothing about who, keeps them 90 days, and lists the 20 most searched on the daily report. **Why:** staff want to know what shoppers look for that we do not sell; keeping the words forever would need a stronger privacy promise, and counting without the words could not say what to stock.
 
+### [0025](../adr/0025-launch-specification.md): Launch specification
+
+**Decided** (owner, 28 December, Claude's recommendation accepted on each of 28 questions): the facts the shop launches on. One Hub in Pasig with the three seeded Zones and their fees; Slots every day from 8 AM to 8 PM, 8 Orders per Slot for the soft launch; our own contracted Riders; Semaphore, Google Maps Platform, Cloudflare R2 and Resend; a One Person Corporation, VAT-registered from launch (both to confirm). Three additions before launch: the Senior and PWD Discount (5% on Qualifying Products for a Customer with an approved Discount ID, the better of it or a Promotion per line), an Admin Refund from the Order page, and a cash-Order Claim paid back as a Voucher or a GCash or bank transfer, as the Customer chooses, which amends ADR 0016. Soft launch in March 2027, public launch in April 2027. **Why:** to rewrite the PRD as v1.0 with nothing left silently assumed. **Cost:** the to-confirm points can still change when the accountant and the lawyer answer, each through a new ADR.
+
 ## Decisions still open
 
 The ADRs record several answers that are not the developer's to give:
 
-| Question                                                        | Owner of the answer | ADR                |
-| --------------------------------------------------------------- | ------------------- | ------------------ |
-| Is the business VAT-registered at launch?                       | Accountant          | 0007               |
-| The Tax Class of each Category                                  | Accountant          | 0007               |
-| Real Delivery Fees, Free-Delivery Thresholds and Order Minimums | Owner               | 0007               |
-| Senior Citizen and PWD discount for online sales                | Accountant          | 0007               |
-| Payout timing, verification time and refund fees at PayMongo    | Test-mode trial     | 0003               |
-| The defaults Claude chose in ADRs 0012 to 0018                  | Owner (may revise)  | each ADR           |
-| Feature ideas from other grocery shops                          | Owner (to pick)     | roadmap section 10 |
+| Question                                                                         | Owner of the answer | ADR                |
+| -------------------------------------------------------------------------------- | ------------------- | ------------------ |
+| Confirm: One Person Corporation, VAT-registered from launch                      | Accountant          | 0025               |
+| The Tax Class of each Category                                                   | Accountant          | 0007               |
+| Confirm: the Senior and PWD Discount's rate, weekly cap, stacking, receipt lines | Accountant          | 0025               |
+| Confirm: how a Discount ID may be checked for online sales                       | Lawyer              | 0025               |
+| Payout timing, verification time and refund fees at PayMongo                     | Test-mode trial     | 0003               |
+| The defaults Claude chose in ADRs 0012 to 0018                                   | Owner (may revise)  | each ADR           |
+| Feature ideas beyond those picked for after launch                               | Owner (to pick)     | roadmap section 10 |
 
 ## Check yourself
 

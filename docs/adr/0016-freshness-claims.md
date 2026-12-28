@@ -4,6 +4,8 @@ status: accepted
 
 # Freshness Claims
 
+Amended 2026-12-28 by [ADR 0025](0025-launch-specification.md) point 12: a cash Order's Claim is paid back as a Voucher or a GCash or bank transfer, as the Customer chooses.
+
 Batch 5.4 (PRD ACC-6; the launch exit criterion of fewer than 3 Freshness Claims per 100 Orders). The owner chose on 2026-10-22: online payments are refunded and cash Orders get a Voucher, Admins and Dispatchers review, a photo is required for spoiled or damaged items, and staff review every claim. The other points are defaults Claude chose; the owner may revise them.
 
 ## Decision
