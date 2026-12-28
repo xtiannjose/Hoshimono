@@ -11,7 +11,11 @@ export default defineConfig({
     path: "prisma/migrations",
     seed: "tsx prisma/seed.ts",
   },
-  // Migrations use the direct (non-pooled) connection. Optional so that
-  // `prisma generate` works without a database, for example in CI installs.
-  datasource: { url: process.env.DIRECT_URL ?? "" },
+  // Migrations use the direct (non-pooled) connection: DIRECT_URL here and
+  // in CI, DATABASE_URL_UNPOOLED on Vercel (set by the Neon integration).
+  // Optional so that `prisma generate` works without a database, for
+  // example in CI installs.
+  datasource: {
+    url: process.env.DIRECT_URL ?? process.env.DATABASE_URL_UNPOOLED ?? "",
+  },
 });

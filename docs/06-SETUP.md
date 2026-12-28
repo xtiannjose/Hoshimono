@@ -198,7 +198,7 @@ Commit only when you are ready (Conventional Commits, for example `chore: scaffo
 2. Agent sessions are guarded by `.claude/hooks/block-dangerous-git.mjs` (installed with the `git-guardrails-claude-code` skill, then narrowed on 2026-10-17 at the owner's request). Agents may push only as `git push [-u] origin <feature-branch>`. Pushes to `main`, force pushes, branch deletes, `reset --hard`, `clean -f`, `branch -D` and `gh pr merge` stay blocked, so the owner merges every pull request. `.claude/hooks/block-dangerous-git.test.mjs` pins these rules (`npm run test:hooks`).
 3. When a git host is chosen (none for now, see section 11): create a private repository, add it as `origin`, push `main`, enable branch protection (pull requests required, CI must pass).
 4. Add `.github/workflows/ci.yml`: install, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`. Add the Playwright job from Phase 2.
-5. Import the repository in Vercel; every pull request now gets a preview deployment.
+5. Import the repository in Vercel; every pull request now gets a preview deployment. The Neon integration gives each preview its own database branch, copied from production when the preview's git branch first deploys. `vercel.json` runs `prisma migrate deploy` before `next build`, so a preview migrates its own copy and a production deploy migrates production before the new code goes live (`prisma.config.ts` reads Vercel's `DATABASE_URL_UNPOOLED` when `DIRECT_URL` is not set). A migration that fails stops the deploy; the live version stays up.
 
 ## 9. Verify the foundation
 
