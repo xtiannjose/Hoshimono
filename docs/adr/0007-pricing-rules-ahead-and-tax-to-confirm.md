@@ -4,6 +4,8 @@ status: accepted
 
 # Pricing rules decided ahead of their phase, and the tax answers still owed
 
+Answered 2026-12-28 on the owner's side by [ADR 0025](0025-launch-specification.md): VAT-registered from launch (item 1, to confirm), the seeded Zone amounts as starting values (item 3), and the Senior and PWD Discount in launch scope, which replaces point 4 below (item 4, to confirm). Item 2 still waits for the accountant.
+
 Batch 2.1 built `priceCart` with the rules in [03-ARCHITECTURE.md](../03-ARCHITECTURE.md) section 5: 12/112 VAT per line rounded once (ADR 0002), a vatable Delivery Fee, receipt figures that sum to the total, and the Free-Delivery Threshold met at or above its amount. The owner decided on 2026-10-19 the rules below for later phases, without the accountant, so they do not have to be re-argued when Phases 4 and 5 arrive. Changing one later means re-testing `priceCart`, never rewriting placed Orders, because Order Lines snapshot their tax.
 
 ## Decided ahead
