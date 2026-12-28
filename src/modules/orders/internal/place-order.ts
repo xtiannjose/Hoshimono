@@ -14,7 +14,11 @@ import {
   readCartVersion,
   type VoucherProblem,
 } from "@/modules/cart";
-import { getAddress, isCustomerBlocked } from "@/modules/customers";
+import {
+  approvedDiscountId,
+  getAddress,
+  isCustomerBlocked,
+} from "@/modules/customers";
 import { bookSlot, onlinePaused, resolveZone } from "@/modules/delivery";
 import { OutOfStockError, reserveStock } from "@/modules/inventory";
 import { enqueueJob } from "@/modules/jobs";
@@ -209,6 +213,15 @@ export async function placeOrder(
       totalCents: priced.totalCents,
     };
   }
+  // Kept on the Order for the Rider and the receipt (ADR 0026); withdrawn
+  // since the Cart was read means the Cart is priced again.
+  const discountId =
+    priced.seniorPwdDiscountCents > 0
+      ? await approvedDiscountId(order.customerId)
+      : null;
+  if (priced.seniorPwdDiscountCents > 0 && !discountId) {
+    return { ok: false, reason: "cart_changed" };
+  }
 
   const write = async (tx: Prisma.TransactionClient) => {
     if (!(await checkOutCart(tx, cartId, now))) {
@@ -271,6 +284,10 @@ export async function placeOrder(
         contactPhone: phone,
         riderNotes: order.riderNotes || null,
         subtotalCents: priced.subtotalCents,
+        seniorPwdDiscountCents: priced.seniorPwdDiscountCents,
+        discountIdKind: discountId?.kind,
+        discountIdName: discountId?.nameOnId,
+        discountIdNumber: discountId?.idNumber,
         discountCents: priced.discountCents,
         deliveryFeeCents: priced.deliveryFeeCents ?? 0,
         vatCents: priced.vatCents,
@@ -323,6 +340,7 @@ export async function placeOrder(
             ? line.product.packSize.value * p.quantity
             : null,
         lineTotalCents: p.lineTotalCents,
+        seniorPwdDiscountCents: p.seniorPwdDiscountCents,
         substitutionPreference: line.substitution.preference,
         preferredProductId: line.substitution.preferredProductId,
         note: line.note,

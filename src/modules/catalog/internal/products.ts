@@ -33,6 +33,10 @@ export type ProductSummary = {
   category: { id: string; slug: string; name: string; topSlug: string };
   /** The running Promotion's name; priceCents is then the promoted price. */
   promotion: string | null;
+  /** The price before any Promotion. */
+  regularPriceCents: number;
+  /** A Qualifying Product for the Senior and PWD Discount (ADR 0026). */
+  qualifying: boolean;
 };
 
 /** What the Product page needs. */
@@ -82,13 +86,15 @@ const summarySelect = {
   isWeighed: true,
   taxClass: true,
   storage: true,
+  qualifying: true,
   category: {
     select: {
       id: true,
       slug: true,
       name: true,
       parentId: true,
-      parent: { select: { slug: true } },
+      qualifying: true,
+      parent: { select: { slug: true, qualifying: true } },
     },
   },
   // Cards and Carts show one image; getProduct asks for the whole gallery.
@@ -128,6 +134,12 @@ function toSummary(row: SummaryRow): ProductSummary {
       topSlug: row.category.parent?.slug ?? row.category.slug,
     },
     promotion: null,
+    regularPriceCents: row.priceCents,
+    // Its own setting, else its Category or that Category's parent: the
+    // same two levels a Promotion reaches (see promoted below).
+    qualifying:
+      row.qualifying ??
+      (row.category.qualifying || (row.category.parent?.qualifying ?? false)),
   };
 }
 

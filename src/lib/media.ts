@@ -1,4 +1,4 @@
-import { mkdir, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 /**
@@ -52,4 +52,57 @@ function localMediaStore(): MediaStore {
 
 export function mediaStore(): MediaStore {
   return localMediaStore();
+}
+
+/**
+ * Files never served at a URL, such as a Discount ID photo (ADR 0026): the
+ * app reads them back for whoever may see them.
+ */
+export interface PrivateStore {
+  put(key: string, bytes: Buffer): Promise<void>;
+  /** null when there is no such file. */
+  get(key: string): Promise<Buffer | null>;
+  remove(key: string): Promise<void>;
+}
+
+/**
+ * shortcut: local disk under .data/private-media, outside public/, which
+ * works in development only. Add a private R2 bucket behind this interface
+ * with the public one (docs/07 section 4).
+ */
+export function privateStore(): PrivateStore {
+  const dir =
+    process.env.PRIVATE_MEDIA_DIR ??
+    path.join(
+      /* turbopackIgnore: true */ process.cwd(),
+      ".data",
+      "private-media"
+    );
+  const safe = (key: string) => {
+    const full = path.resolve(/* turbopackIgnore: true */ dir, key);
+    if (
+      !full.startsWith(path.resolve(/* turbopackIgnore: true */ dir) + path.sep)
+    ) {
+      throw new Error("Media key escapes the private media folder");
+    }
+    return full;
+  };
+  return {
+    async put(key, bytes) {
+      const file = safe(key);
+      await mkdir(path.dirname(file), { recursive: true });
+      await writeFile(file, bytes);
+    },
+    async get(key) {
+      try {
+        return await readFile(safe(key));
+      } catch (error) {
+        if ((error as { code?: string }).code === "ENOENT") return null;
+        throw error;
+      }
+    },
+    async remove(key) {
+      await rm(safe(key), { force: true });
+    },
+  };
 }

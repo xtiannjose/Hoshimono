@@ -267,6 +267,8 @@ export const en = {
     subtotal: "Subtotal",
     voucherLine: (code: string) => `Voucher ${code}`,
     discount: "Discount",
+    seniorPwd: "Senior and PWD Discount",
+    seniorPwdLine: (amount: string) => `Senior and PWD Discount, -${amount}`,
     delivery: "Delivery",
     atCheckout: "At checkout",
     free: "Free",
@@ -539,7 +541,9 @@ export const en = {
     items: "Items",
     lineDetail: (quantity: number, price: string, weighed: boolean) =>
       `${quantity} x ${price}${weighed ? ", by weight" : ""}`,
+    seniorPwdLine: (amount: string) => `Senior and PWD Discount, -${amount}`,
     subtotal: "Subtotal",
+    seniorPwd: "Senior and PWD Discount",
     discount: "Discount",
     delivery: "Delivery",
     free: "Free",
@@ -575,6 +579,10 @@ export const en = {
         name: "Invite friends",
         hint: "₱100 off for you and a friend, and your Vouchers",
       },
+      discountId: {
+        name: "Senior or PWD ID",
+        hint: "5% off basic groceries once we check your ID",
+      },
     },
     name: "Your name",
     nameInvalid: "Enter a name up to 80 characters.",
@@ -603,6 +611,38 @@ export const en = {
     goodbyeBody:
       "Salamat for shopping with us. You're welcome back any time with a new account.",
     goodbyeHome: "Back to the shop",
+  },
+  discountId: {
+    title: "Senior or PWD ID",
+    intro: (cap: string) =>
+      `Save your Senior Citizen or PWD ID once. After our team checks it, you get 5% off rice, eggs, milk and other basic groceries, up to ${cap} off a week. Our Rider will ask to see the card when we deliver.`,
+    kind: "Type of ID",
+    kinds: { senior: "Senior Citizen ID", pwd: "PWD ID" },
+    nameOnId: "Name on the ID",
+    idNumber: "ID number",
+    photo: "Photo of the ID",
+    photoHint:
+      "A clear photo of the front: JPG, PNG or WebP, up to 8 MB. Only our team sees it.",
+    photoKeep: "Leave this empty to keep the photo you sent.",
+    seePhoto: "See the photo you sent",
+    save: "Save ID",
+    saved: "Saved. We'll check it soon.",
+    changeNote: "Saving a change sends your ID back to our team to check.",
+    status: {
+      pending: "We're checking your ID. This usually takes a day.",
+      approved: "Approved. Your 5% comes off at checkout.",
+      rejected: (note: string) =>
+        `We couldn't approve your ID. ${note} Fix it below and save again.`,
+    },
+    problems: {
+      invalid: "Choose the type of ID.",
+      no_name: "Enter the name as it is on the ID.",
+      no_number: "Enter the ID number.",
+      too_long: "That's too long.",
+      photo_needed: "Add a photo of the ID.",
+      photo_too_big: "That photo is too big. Try one under 8 MB.",
+      photo_type: "Use a JPG, PNG or WebP photo.",
+    },
   },
   history: {
     title: "Your orders",

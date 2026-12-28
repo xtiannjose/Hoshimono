@@ -21,6 +21,10 @@ export type PriceLine = {
   unitPriceCents: number;
   taxClass: TaxClass;
   isWeighed: boolean;
+  /** The price before any Promotion; unitPriceCents when left out. */
+  regularUnitCents?: number;
+  /** A Qualifying Product, for the Senior and PWD Discount (ADR 0026). */
+  qualifying?: boolean;
 };
 
 /** A Zone's fee rules (docs/04-DATA-MODEL.md, zones). */
@@ -35,6 +39,11 @@ export type PriceContext = {
   zone: ZoneFees | null;
   /** The Cart's Voucher, once the Customer may use it (ADR 0015). */
   voucher?: VoucherTerms | null;
+  /**
+   * Set for a Customer with an approved Discount ID: how much Senior and
+   * PWD Discount is left of this week's cap (ADR 0026).
+   */
+  seniorPwd?: { capLeftCents: number } | null;
 };
 
 /** How the Cart's Voucher came out. */
@@ -52,7 +61,10 @@ export type PricedLine = {
   productId: string;
   quantity: number;
   unitPriceCents: number;
+  /** What the line costs before the Voucher, after the Senior and PWD Discount. */
   lineTotalCents: number;
+  /** Off this line for the Senior and PWD Discount (ADR 0026). */
+  seniorPwdDiscountCents: number;
   /** This line's share of the Voucher discount (ADR 0007). */
   discountCents: number;
   /** VAT inside what is paid for the line, after its discount. */
@@ -61,7 +73,10 @@ export type PricedLine = {
 
 export type PricedCart = {
   lines: PricedLine[];
+  /** The line totals: after the Senior and PWD Discount, before the Voucher. */
   subtotalCents: number;
+  /** Already out of the subtotal; shown as its own row (ADR 0026). */
+  seniorPwdDiscountCents: number;
   discountCents: number;
   /** null while the Zone is unknown. */
   deliveryFeeCents: number | null;
@@ -107,6 +122,28 @@ function assertLine(line: PriceLine): void {
 }
 
 /**
+ * The Promotion or the Senior and PWD Discount, line by line in Cart order
+ * (ADR 0026): the 5% is on the regular price, never more than is left of
+ * the week's cap, and the line keeps whichever saves more.
+ */
+function seniorPwdChoices(
+  lines: PriceLine[],
+  context: PriceContext
+): { unitPriceCents: number; offCents: number }[] {
+  let capLeft = context.seniorPwd?.capLeftCents ?? 0;
+  return lines.map((line) => {
+    const kept = { unitPriceCents: line.unitPriceCents, offCents: 0 };
+    if (!context.seniorPwd || !line.qualifying || capLeft <= 0) return kept;
+    const regularUnit = line.regularUnitCents ?? line.unitPriceCents;
+    const regular = regularUnit * line.quantity;
+    const off = Math.min(prorate(regular, 5, 100), capLeft);
+    if (regular - off >= line.unitPriceCents * line.quantity) return kept;
+    capLeft -= off;
+    return { unitPriceCents: regularUnit, offCents: off };
+  });
+}
+
+/**
  * The one place a total is computed (docs/03-ARCHITECTURE.md section 5).
  * Pure: the caller loads current prices (Promotions are already in them),
  * the Zone and a Voucher the Customer may use. VAT is rounded half up per
@@ -116,10 +153,12 @@ export function priceCart(
   lines: PriceLine[],
   context: PriceContext
 ): PricedCart {
-  const totals = lines.map((line) => {
-    assertLine(line);
-    return line.unitPriceCents * line.quantity;
-  });
+  for (const line of lines) assertLine(line);
+  const chosen = seniorPwdChoices(lines, context);
+  const seniorPwd = chosen.map((c) => c.offCents);
+  const totals = lines.map(
+    (line, i) => chosen[i].unitPriceCents * line.quantity - seniorPwd[i]
+  );
   const subtotalCents = addMoney(0, ...totals);
   // The Order Minimum and free delivery are judged before the Voucher.
   const goodsCents = subtotalCents;
@@ -134,8 +173,9 @@ export function priceCart(
   const priced = lines.map((line, i): PricedLine => ({
     productId: line.productId,
     quantity: line.quantity,
-    unitPriceCents: line.unitPriceCents,
+    unitPriceCents: chosen[i].unitPriceCents,
     lineTotalCents: totals[i],
+    seniorPwdDiscountCents: seniorPwd[i],
     discountCents: shares[i],
     vatCents: vatIn(totals[i] - shares[i], line.taxClass),
   }));
@@ -168,6 +208,7 @@ export function priceCart(
   return {
     lines: priced,
     subtotalCents,
+    seniorPwdDiscountCents: addMoney(0, ...seniorPwd),
     discountCents,
     deliveryFeeCents,
     vatCents: addMoney(deliveryVat, ...priced.map((l) => l.vatCents)),

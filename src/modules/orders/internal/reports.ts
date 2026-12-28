@@ -4,7 +4,7 @@ import type {
   PaymentStatus,
 } from "@/generated/prisma/enums";
 import { db } from "@/lib/db";
-import { formatMoney } from "@/lib/money";
+import { addMoney, formatMoney, prorate } from "@/lib/money";
 import { chargedLine, receiptBreakdown } from "@/modules/pricing";
 
 // The delivery receipt and the daily report (ADR 0012). shortcut: like
@@ -15,6 +15,7 @@ const lineSelect = {
   taxClass: true,
   unitPriceCents: true,
   lineTotalCents: true,
+  seniorPwdDiscountCents: true,
   orderedQty: true,
   fulfilledQty: true,
   orderedWeightGrams: true,
@@ -43,6 +44,10 @@ export async function getReceipt(orderNo: string) {
       addressSnapshot: true,
       deliveryFeeCents: true,
       discountCents: true,
+      seniorPwdDiscountCents: true,
+      discountIdKind: true,
+      discountIdName: true,
+      discountIdNumber: true,
       totalCents: true,
       finalTotalCents: true,
       paymentStatus: true,
@@ -85,7 +90,12 @@ export async function getReceipt(orderNo: string) {
       detail: weighed
         ? `${l.finalWeightGrams ?? l.orderedWeightGrams} g`
         : `${pieces} x ${formatMoney(l.unitPriceCents)}`,
+      /** What is charged, after the Senior and PWD Discount. */
       amountCents: found,
+      /** The line's Senior and PWD Discount, for what was packed (ADR 0026). */
+      seniorPwdCents: l.seniorPwdDiscountCents
+        ? prorate(l.seniorPwdDiscountCents, found, l.lineTotalCents)
+        : 0,
       substitute:
         sub && charged > found
           ? {
@@ -132,6 +142,16 @@ export async function getReceipt(orderNo: string) {
     lines,
     deliveryFeeCents: order.deliveryFeeCents,
     discountCents: order.discountCents,
+    /** Already out of the line amounts; the receipt shows it as a row. */
+    seniorPwd:
+      order.seniorPwdDiscountCents > 0
+        ? {
+            kind: order.discountIdKind!,
+            name: order.discountIdName ?? "",
+            number: order.discountIdNumber ?? "",
+            cents: addMoney(0, ...lines.map((l) => l.seniorPwdCents)),
+          }
+        : null,
     totalCents: breakdown.totalCents,
     breakdown,
   };

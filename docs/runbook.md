@@ -44,13 +44,13 @@ Fill this in before launch and keep a printed copy at the Hub.
 
 Staff sign in at `/sign-in` and land on `/admin`. The left menu shows only what their role may open.
 
-| Role         | Screens                                                                                                                          |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| Admin        | Everything, including **Zones and Slots** (`/admin/setup`), **Refunds to check** (`/admin/refunds`), **Staff** and **Audit log** |
-| Dispatcher   | **Orders**, **Dispatch**, **Cash**, **Stock**, **Daily report**, **Freshness Claims**                                            |
-| Picker       | **Picking**                                                                                                                      |
-| Rider        | **My deliveries**                                                                                                                |
-| Merchandiser | **Products**, **Categories**, **Import and export**, **Promotions**, **Vouchers**                                                |
+| Role         | Screens                                                                                                                                                            |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Admin        | Everything, including **Zones and Slots** and the Senior and PWD weekly cap (`/admin/setup`), **Refunds to check** (`/admin/refunds`), **Staff** and **Audit log** |
+| Dispatcher   | **Orders**, **Dispatch**, **Cash**, **Stock**, **Daily report**, **Freshness Claims**, **Discount IDs**                                                            |
+| Picker       | **Picking**                                                                                                                                                        |
+| Rider        | **My deliveries**                                                                                                                                                  |
+| Merchandiser | **Products**, **Categories**, **Import and export**, **Promotions**, **Vouchers**                                                                                  |
 
 Only an Admin can close Slots or settle a refund. If no Admin is reachable, call the owner.
 

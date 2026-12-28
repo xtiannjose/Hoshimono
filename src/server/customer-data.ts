@@ -1,8 +1,12 @@
 import { db } from "@/lib/db";
-import { mediaStore } from "@/lib/media";
+import { mediaStore, privateStore } from "@/lib/media";
 import { eraseCustomerCarts, shoppingListData } from "@/modules/cart";
 import { claimData, eraseClaimDetails, hasOpenClaim } from "@/modules/claims";
-import { customerProfileData, eraseCustomerProfile } from "@/modules/customers";
+import {
+  customerProfileData,
+  eraseCustomerProfile,
+  eraseDiscountId,
+} from "@/modules/customers";
 import { deleteCustomerSignIn } from "@/modules/identity";
 import { eraseStockAlerts, stockAlertData } from "@/modules/inventory";
 import { eraseRecipients, messageData } from "@/modules/notifications";
@@ -17,7 +21,8 @@ const reachedAt = (person: { email: string | null; phone: string | null }) =>
 
 /** Everything the shop keeps about one Customer, for them to download. */
 export async function exportCustomerData(customerId: string) {
-  const { profile, addresses } = await customerProfileData(customerId);
+  const { profile, addresses, discountId } =
+    await customerProfileData(customerId);
   const [orders, shoppingLists, stockAlerts, claims, vouchers, messages] =
     await Promise.all([
       orderData(customerId),
@@ -31,6 +36,7 @@ export async function exportCustomerData(customerId: string) {
     exportedAt: new Date().toISOString(),
     profile,
     addresses,
+    discountId,
     orders,
     shoppingLists,
     stockAlerts,
@@ -55,16 +61,18 @@ export async function eraseCustomer(customerId: string): Promise<EraseResult> {
   if (await hasOpenClaim(customerId)) {
     return { ok: false, reason: "claim_open" };
   }
-  const photos = await db.$transaction(async (tx) => {
+  const { photos, discountIdPhoto } = await db.$transaction(async (tx) => {
+    const discountIdPhoto = await eraseDiscountId(tx, customerId);
     const person = await eraseCustomerProfile(tx, customerId);
     await eraseOrderContacts(tx, customerId);
     await eraseCustomerCarts(tx, customerId);
     await eraseStockAlerts(tx, customerId);
     await eraseRecipients(tx, customerId, reachedAt(person));
     if (person.authUserId) await deleteCustomerSignIn(tx, person.authUserId);
-    return eraseClaimDetails(tx, customerId);
+    return { photos: await eraseClaimDetails(tx, customerId), discountIdPhoto };
   });
   const media = mediaStore();
   await Promise.all(photos.map((url) => media.remove(url)));
+  if (discountIdPhoto) await privateStore().remove(discountIdPhoto);
   return { ok: true };
 }

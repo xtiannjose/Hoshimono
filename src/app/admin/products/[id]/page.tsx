@@ -89,6 +89,12 @@ async function EditProduct({ params, searchParams }: Props) {
           barcode: product.barcode ?? "",
           allergens: product.allergens.join(", "),
           dietaryTags: product.dietaryTags.join(", "),
+          qualifying:
+            product.qualifying === null
+              ? ""
+              : product.qualifying
+                ? "yes"
+                : "no",
         }}
       />
 

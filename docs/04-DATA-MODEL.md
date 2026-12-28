@@ -60,10 +60,10 @@ Only fields that carry meaning are listed. Standard columns are omitted.
 
 ### catalog
 
-**`products`**: `id`, `slug`, `name`, `brand`, `description`, `category_id`, `pack_size_value`, `pack_size_unit` (`g`, `ml`, `pc`), `unit_price_basis` (per 100 g, per litre, per piece), `price_cents`, `compare_at_cents` (nullable, for strikethrough), `tax_class` (`vatable`, `vat_exempt`, `zero_rated`), `is_weighed`, `avg_unit_weight_grams` (for weighed items sold per piece), `barcode`, `allergens[]`, `dietary_tags[]`, `storage` (`ambient`, `chilled`, `frozen`), `status` (`draft`, `active`, `archived`), `search_vector`.
+**`products`**: `id`, `slug`, `name`, `brand`, `description`, `category_id`, `pack_size_value`, `pack_size_unit` (`g`, `ml`, `pc`), `unit_price_basis` (per 100 g, per litre, per piece), `price_cents`, `compare_at_cents` (nullable, for strikethrough), `tax_class` (`vatable`, `vat_exempt`, `zero_rated`), `is_weighed`, `avg_unit_weight_grams` (for weighed items sold per piece), `barcode`, `allergens[]`, `dietary_tags[]`, `storage` (`ambient`, `chilled`, `frozen`), `status` (`draft`, `active`, `archived`), `search_vector`, `qualifying?` (for the Senior and PWD Discount; null follows its Category, [ADR 0026](adr/0026-senior-and-pwd-discount.md)).
 Unique: `slug`, `barcode` (where present). Index: `category_id`, `status`, GIN on `search_vector`, trigram on `name`.
 
-**`categories`**: `id`, `parent_id`, `slug`, `name`, `sort_order`, `image_url`, `search_words?` (words its Products also answer to in search, such as "meat" on Pork). Tree depth is capped at 3.
+**`categories`**: `id`, `parent_id`, `slug`, `name`, `sort_order`, `image_url`, `search_words?` (words its Products also answer to in search, such as "meat" on Pork), `qualifying` (its Products and its child Categories' Products are Qualifying Products unless a Product says otherwise). Tree depth is capped at 3.
 
 **`product_images`**: `product_id`, `url`, `alt`, `sort_order`, `is_primary` (one primary per Product, enforced by partial unique index).
 
@@ -97,13 +97,15 @@ Unique: `slug`, `barcode` (where present). Index: `category_id`, `status`, GIN o
 
 **`orders`**: `id`, `order_no`, `customer_id`, `hub_id`, `slot_id`, `channel` (`web`, later `grab`, `lazada`), `status`, `payment_status`, `address_snapshot` (JSON), `contact_phone`, `rider_notes`, `subtotal_cents`, `discount_cents`, `delivery_fee_cents`, `vat_cents`, `total_cents`, `authorised_cents`, `final_total_cents?`, `voucher_id?`, `idempotency_key` (unique), `placed_at`, `cancelled_at?`, `delivered_at?`.
 
+Senior and PWD Discount fields on **`orders`** ([ADR 0026](adr/0026-senior-and-pwd-discount.md)): `senior_pwd_discount_cents` (check: at or above 0; already taken out of `subtotal_cents`; the weekly cap sums it over the Customer's Orders that are not cancelled, by `placed_at`), and the Discount ID as shown at checkout: `discount_id_kind?` (`senior`, `pwd`), `discount_id_name?`, `discount_id_number?` (cleared when the account is deleted).
+
 Dispatch fields on **`orders`** (ADR 0011): `rider_id?` (Staff, a Rider), `delivery_pin?` (4 digits, new per trip), `pin_attempts`, `dispatched_at?`.
 
 **`cash_handovers`**: a Rider's cash counted by the Dispatcher. `rider_id`, `day` (Manila date; **unique with rider_id**), `recorded_cents` (what the Rider recorded at the doors), `counted_cents`, `counted_by`, `note?`, `created_at`. Check: both amounts at or above 0.
 
 **`order_notes`**: Order Notes from staff. `order_id`, `staff_id`, `text` (up to 500 characters), `created_at`.
 
-**`order_lines`**: `order_id`, `product_id`, `name_snapshot`, `unit_price_cents`, `tax_class`, `vat_cents`, `ordered_qty`, `fulfilled_qty`, `ordered_weight_grams?`, `final_weight_grams?`, `line_total_cents`, `substitution_preference`, `preferred_product_id?` and `note?` (copied from the Cart Line for the Picker), `status` (`pending`, `picked`, `short`, `substituted`, `refunded`).
+**`order_lines`**: `order_id`, `product_id`, `name_snapshot`, `unit_price_cents`, `tax_class`, `vat_cents`, `ordered_qty`, `fulfilled_qty`, `ordered_weight_grams?`, `final_weight_grams?`, `line_total_cents` (after the Senior and PWD Discount), `senior_pwd_discount_cents` (check: at or above 0), `substitution_preference`, `preferred_product_id?` and `note?` (copied from the Cart Line for the Picker), `status` (`pending`, `picked`, `short`, `substituted`, `refunded`).
 
 **`substitutions`**: `order_line_id` (**unique**: one per Order Line), `substitute_product_id`, `price_cents` (the substitute's unit price at pick; the Customer pays the lower of this and the ordered price), `quantity`, `token?` (**unique**, the Customer's answer link) and `window_ends_at?` (only when the Customer is asked), `proposed_by`, `customer_response?` (`auto_accepted`, `accepted`, `rejected`; null while waiting), `responded_at`. See [ADR 0010](adr/0010-picking-and-substitutions.md).
 
@@ -132,6 +134,10 @@ Dispatch fields on **`orders`** (ADR 0011): `rider_id?` (Staff, a Rider), `deliv
 **`promotions`** (Batch 5.3, ADR 0015): `name`, `kind` (`percent`, `amount`), `value` (1 to 90 percent, or centavos off each unit), `product_ids uuid[]`, `category_ids uuid[]` (at least one between them), `starts_at < ends_at`, `is_active`.
 
 **`vouchers`**: `code` (unique, upper case, 3 to 24 of A-Z 0-9 -), `kind` (`percent`, `amount`, `free_delivery`), `value`, `max_discount_cents?`, `min_spend_cents`, `starts_at < ends_at`, `usage_limit?`, `per_customer_limit`, `first_order_only`, `is_active`, `customer_id?` (a Referral reward for one Customer). **`voucher_redemptions`**: one per Order (`order_id` unique), `voucher_id`, `customer_id`, `discount_cents`. **`orders.voucher_id?`**.
+
+**`discount_ids`** ([ADR 0026](adr/0026-senior-and-pwd-discount.md)): one per Customer (`customer_id` unique, deleted with the Customer), `kind` (`senior`, `pwd`), `name_on_id` (2 to 80 characters), `id_number` (3 to 40), `photo_key` (in the private store, never a public URL), `status` (`pending`, `approved`, `rejected`), `decision_note` (required to reject), `decided_by_id?`, `decided_at?`. Index: `(status, updated_at)`. A change by the Customer sets it back to pending.
+
+**`discount_settings`**: one row (check: `id = 1`), `weekly_senior_pwd_cap_cents` (default 12500; check: at or above 0).
 
 **`referral_rewards`**: the ledger, one row per invited friend (`referee_id` and `order_id` unique), `referrer_id`, both Vouchers.
 

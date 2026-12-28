@@ -41,6 +41,8 @@ src/generated/
 
 # Uploaded media in development (production uses object storage)
 public/media/
+# Private uploads in development, such as Discount ID photos (ADR 0026)
+.data/
 
 # Database dumps from scripts/restore-drill.sh
 backups/

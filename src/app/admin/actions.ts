@@ -16,6 +16,7 @@ import {
   importProductsCsv,
   removeProductImage,
   setPrimaryImage,
+  setProductQualifying,
   updateCategory,
   updateProduct,
   type ImportError,
@@ -100,18 +101,25 @@ export async function saveProduct(
     allergens: list(fd, "allergens"),
     dietaryTags: list(fd, "dietaryTags").map((t) => t.toLowerCase()),
   };
+  // Kept apart from the fields the CSV import shares (ADR 0026).
+  const choice = text(fd, "qualifying");
+  const qualifying = choice === "yes" ? true : choice === "no" ? false : null;
 
   if (id) {
     const result = await adminWrite(
       staff.id,
-      (tx) => updateProduct(id, fields, tx),
+      async (tx) => {
+        const done = await updateProduct(id, fields, tx);
+        if (done.ok) await setProductQualifying(id, qualifying, tx);
+        return done;
+      },
       () => [
         {
           action: "update",
           entity: "product",
           entityId: id,
           before,
-          after: fields,
+          after: { ...fields, qualifying },
         },
       ]
     );
@@ -121,9 +129,18 @@ export async function saveProduct(
   }
   const result = await adminWrite(
     staff.id,
-    (tx) => createProduct(fields, tx),
+    async (tx) => {
+      const done = await createProduct(fields, tx);
+      if (done.ok) await setProductQualifying(done.id, qualifying, tx);
+      return done;
+    },
     (done) => [
-      { action: "create", entity: "product", entityId: done.id, after: fields },
+      {
+        action: "create",
+        entity: "product",
+        entityId: done.id,
+        after: { ...fields, qualifying },
+      },
     ]
   );
   if (!result.ok) return { errors: result.errors, values: submitted };
@@ -282,6 +299,7 @@ export async function editCategory(
     parentId: parent === "" ? null : parent,
     sortOrder: Number(text(fd, "sortOrder") || 0),
     searchWords: text(fd, "searchWords"),
+    qualifying: fd.get("qualifying") === "on",
   };
   const before = await getCategoryForAdmin(id);
   const result = await adminWrite(

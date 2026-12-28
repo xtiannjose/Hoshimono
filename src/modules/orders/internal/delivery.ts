@@ -1,10 +1,12 @@
 import { randomInt } from "node:crypto";
 
-import type { OrderStatus } from "@/generated/prisma/enums";
+import type { DiscountIdKind, OrderStatus } from "@/generated/prisma/enums";
 import { db } from "@/lib/db";
 import { enqueueJob } from "@/modules/jobs";
 import { recordCodCollected } from "@/modules/payments";
+import { isUuid } from "@/lib/uuid";
 
+import { addOrderNote } from "./staff";
 import { transitionOrder, type Actor } from "./status";
 
 // shortcut: like read.ts, Rider names come from Staff rows through Prisma
@@ -254,6 +256,11 @@ export type DeliveryStop = {
   dueCents: number;
   /** What staff noted on the Order, oldest first: the Rider sees it too. */
   notes: string[];
+  /**
+   * The Discount ID the Senior and PWD Discount was given for: the Rider
+   * asks to see it at the door (ADR 0026). Never the photo.
+   */
+  discountId: { kind: DiscountIdKind; name: string; number: string } | null;
 };
 
 /** The Orders a Rider is carrying, by Slot time. */
@@ -271,6 +278,9 @@ export async function listDeliveriesForRider(
       addressSnapshot: true,
       totalCents: true,
       finalTotalCents: true,
+      discountIdKind: true,
+      discountIdName: true,
+      discountIdNumber: true,
       slot: { select: { startsAt: true, endsAt: true } },
       customer: { select: { name: true } },
       payments: {
@@ -292,7 +302,41 @@ export async function listDeliveriesForRider(
     dueCents:
       o.payments[0]?.method === "cod" ? (o.finalTotalCents ?? o.totalCents) : 0,
     notes: o.notes.map((n) => n.text),
+    discountId: o.discountIdKind
+      ? {
+          kind: o.discountIdKind,
+          name: o.discountIdName ?? "",
+          number: o.discountIdNumber ?? "",
+        }
+      : null,
   }));
+}
+
+/**
+ * The Rider carrying an Order with the Senior and PWD Discount saw an ID
+ * that did not match. The price stays (ADR 0025 point 14); staff get an
+ * Order Note to review the Discount ID.
+ */
+export async function reportDiscountIdMismatch(
+  orderId: string,
+  riderId: string
+): Promise<boolean> {
+  if (!isUuid(orderId)) return false;
+  const carrying = await db.order.count({
+    where: {
+      id: orderId,
+      riderId,
+      status: "out_for_delivery",
+      discountIdKind: { not: null },
+    },
+  });
+  if (!carrying) return false;
+  await addOrderNote(
+    orderId,
+    riderId,
+    "Rider: the Senior or PWD ID shown at the door did not match. Review the Customer's Discount ID."
+  );
+  return true;
 }
 
 export type BoardRow = {

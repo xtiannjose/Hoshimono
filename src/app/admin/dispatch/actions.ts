@@ -12,6 +12,7 @@ import {
   dispatchOrder,
   failDelivery,
   handOverOrder,
+  reportDiscountIdMismatch,
 } from "@/modules/orders";
 import {
   correctCashHandover,
@@ -182,6 +183,18 @@ export async function failedAction(
     },
   ]);
   sendNow();
+  return done();
+}
+
+/** The Senior or PWD ID at the door did not match: a note for staff (ADR 0026). */
+export async function idMismatchAction(
+  orderId: string,
+  _prev: DispatchFormState
+): Promise<DispatchFormState> {
+  const rider = await requireStaff("delivery", "/admin/deliveries");
+  if (!(await reportDiscountIdMismatch(orderId, rider.id))) {
+    return { errors: { form: "This Order is not out with you." } };
+  }
   return done();
 }
 
