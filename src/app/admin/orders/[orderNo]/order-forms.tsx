@@ -16,6 +16,7 @@ import {
   newAddressAction,
   recordPaymentAction,
   recordRefundAction,
+  sendRefundAction,
   textCustomerAction,
   type OrderFormState,
 } from "../actions";
@@ -399,6 +400,64 @@ export function RecordRefundForm({
             ? "Recorded. A PayMongo refund is texted to the Customer; for another way, text them yourself."
             : "Recorded. Text the Customer yourself."
         }
+      />
+    </form>
+  );
+}
+
+/**
+ * An Admin Refund (ADR 0025 point 9): PayMongo sends it to the Customer's
+ * GCash or card, for any reason written here (kept from the Customer).
+ */
+export function SendRefundForm({
+  orderId,
+  orderNo,
+  left,
+}: {
+  orderId: string;
+  orderNo: string;
+  /** What is left of the payment, formatted. */
+  left: string;
+}) {
+  const [state, action, pending] = useActionState(
+    sendRefundAction.bind(null, orderId, orderNo),
+    initial
+  );
+  return (
+    <form key={formKey(state)} action={action} className="grid gap-2">
+      <label className="grid gap-1 text-sm font-semibold">
+        Amount to refund (₱), up to {left}
+        <input
+          name="amount"
+          inputMode="decimal"
+          defaultValue={state.values?.amount}
+          className={FIELD}
+        />
+      </label>
+      <label className="grid gap-1 text-sm font-semibold">
+        Reason for the refund (the Customer does not see it)
+        <input
+          name="why"
+          placeholder="Delivery came 2 hours late"
+          defaultValue={state.values?.why}
+          className={FIELD}
+        />
+      </label>
+      <label className="flex min-h-11 items-center gap-3 text-sm">
+        <input type="checkbox" name="confirm" className="accent-ink size-5" />A
+        refund cannot be undone
+      </label>
+      <Button
+        type="submit"
+        variant="secondary"
+        disabled={pending}
+        className="justify-self-start"
+      >
+        Send the refund
+      </Button>
+      <Result
+        state={state}
+        done="Sent to PayMongo. The Customer is told once it goes through."
       />
     </form>
   );

@@ -70,6 +70,9 @@ const en = {
       `Your payment for order ${orderNo} arrived after the order was cancelled, so we refunded all ${amount} to ${to}.`,
     staff: (amount: string, to: string, orderNo: string) =>
       `We refunded ${amount} to ${to} for order ${orderNo}.`,
+    // An Admin Refund (ADR 0025): the written reason stays with staff.
+    admin: (amount: string, to: string, orderNo: string) =>
+      `We refunded ${amount} to ${to} for order ${orderNo}.`,
     when: {
       gcash: "It usually shows within a day.",
       card: "It can take a few banking days to show on your card.",
@@ -170,6 +173,8 @@ const fil: typeof en = {
     late_payment: (amount, to, orderNo) =>
       `Dumating ang bayad mo para sa order ${orderNo} nang na-cancel na ito, kaya ibinalik namin ang buong ${amount} sa ${to}.`,
     staff: (amount, to, orderNo) =>
+      `Ibinalik namin ang ${amount} sa ${to} para sa order ${orderNo}.`,
+    admin: (amount, to, orderNo) =>
       `Ibinalik namin ang ${amount} sa ${to} para sa order ${orderNo}.`,
     when: {
       gcash: "Karaniwang pumapasok ito sa loob ng isang araw.",

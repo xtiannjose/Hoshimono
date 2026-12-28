@@ -217,7 +217,6 @@ const MISSED = [
   "Customer refused",
 ] as const;
 
-/** The Rider could not deliver: why. */
 /** The Senior or PWD ID shown at the door did not match (ADR 0026). */
 export function IdMismatchForm({ orderId }: { orderId: string }) {
   const [state, action, pending] = useActionState(
@@ -238,6 +237,7 @@ export function IdMismatchForm({ orderId }: { orderId: string }) {
   );
 }
 
+/** The Rider could not deliver: why. */
 export function FailedForm({ orderId }: { orderId: string }) {
   const [state, action, pending] = useActionState(
     failedAction.bind(null, orderId),

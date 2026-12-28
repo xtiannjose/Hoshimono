@@ -54,6 +54,7 @@ export {
   listOrdersForStaff,
   MAX_ORDER_NOTE_LENGTH,
   recordRefundByStaff,
+  refundByAdmin,
   staffMoves,
 } from "./internal/staff";
 export type { QueueRow, StaffOrderDetail } from "./internal/staff";

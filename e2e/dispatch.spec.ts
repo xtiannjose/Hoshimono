@@ -70,6 +70,8 @@ test("an Order is picked, sent out with a Rider, delivered with the PIN, and the
       .getByRole("region", { name: /Out now/ })
       .getByRole("link", { name: orderNo })
   ).toBeVisible({ timeout: 30_000 });
+  // The board re-renders after Send out; the title can lag behind it.
+  await expect(dispatcher).toHaveTitle(/\S/);
   expect(
     (await new AxeBuilder({ page: dispatcher }).analyze()).violations
   ).toEqual([]);
@@ -99,9 +101,8 @@ test("an Order is picked, sent out with a Rider, delivered with the PIN, and the
   ).toBeVisible({ timeout: 30_000 });
   await stop.getByLabel("Customer's PIN").fill(pin);
   await stop.getByRole("button", { name: "Delivered" }).click();
-  await expect(rider.getByText("Nothing to deliver right now.")).toBeVisible({
-    timeout: 30_000,
-  });
+  // Its own stop: other specs may still have Orders out with Jun.
+  await expect(stop).toHaveCount(0, { timeout: 30_000 });
 
   // The Dispatcher counts Jun's cash for the day.
   await dispatcher.goto("/admin/cash", { waitUntil: "networkidle" });

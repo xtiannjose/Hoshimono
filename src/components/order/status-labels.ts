@@ -42,4 +42,5 @@ export const REFUND_REASON_LABEL: Record<RefundReason, string> = {
   late_payment: "Paid after cancellation",
   claim: "Freshness Claim",
   staff: "Recorded by staff",
+  admin: "Sent by an Admin",
 };

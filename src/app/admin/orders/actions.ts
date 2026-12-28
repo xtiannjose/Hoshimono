@@ -30,6 +30,7 @@ import {
   getOrderForNotice,
   moveOrderSlot,
   recordRefundByStaff,
+  refundByAdmin,
   staffMoves,
   transitionOrder,
 } from "@/modules/orders";
@@ -475,6 +476,44 @@ export async function recordRefundAction(
       entity: "order",
       entityId: orderId,
       after: input,
+    },
+  ]);
+  after(() => runDueJobs(jobHandlers).then(() => undefined));
+  refresh();
+  return { errors: {}, saved: true };
+}
+
+/**
+ * An Admin Refund (ADR 0025 point 9): sent through PayMongo for any
+ * reason, written in an Order Note. Audited; the Customer is told once
+ * PayMongo answers.
+ */
+export async function sendRefundAction(
+  orderId: string,
+  orderNo: string,
+  _prev: OrderFormState,
+  fd: FormData
+): Promise<OrderFormState> {
+  const staff = await requireStaff("refunds", `/admin/orders/${orderNo}`);
+  const values = typed(fd, ["amount", "why"]);
+  if (fd.get("confirm") !== "on")
+    return {
+      errors: { confirm: "Tick the box: a refund cannot be undone." },
+      values,
+    };
+  const input = {
+    amountCents: parseMoney(values.amount) ?? Number.NaN,
+    why: values.why,
+  };
+  const result = await refundByAdmin(orderId, staff.id, input);
+  if (!result.ok) return { errors: result.errors, values };
+  await recordAudits([
+    {
+      staffId: staff.id,
+      action: "refund_sent",
+      entity: "order",
+      entityId: orderId,
+      after: { amountCents: input.amountCents, why: input.why.trim() },
     },
   ]);
   after(() => runDueJobs(jobHandlers).then(() => undefined));

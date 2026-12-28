@@ -36,6 +36,7 @@ import {
   CancelUnpaidForm,
   RecordPaymentForm,
   RecordRefundForm,
+  SendRefundForm,
   TextCustomerForm,
   VoucherForm,
 } from "./order-forms";
@@ -110,6 +111,13 @@ async function Order({ params }: { params: Props["params"] }) {
     ["paid", "partially_refunded", "cod_collected"].includes(
       order.payment.status
     );
+  // Paid online with money left: an Admin Refund (ADR 0025 point 9).
+  const canSendRefund =
+    money &&
+    !!order.payment &&
+    order.payment.method !== "cod" &&
+    order.payment.leftCents > 0 &&
+    ["paid", "partially_refunded"].includes(order.payment.status);
   const unpaidOnline =
     order.payment &&
     order.payment.method !== "cod" &&
@@ -267,7 +275,7 @@ async function Order({ params }: { params: Props["params"] }) {
               </p>
             ) : null}
           </section>
-          {(order.refunds.length > 0 || canRecordRefund) && (
+          {(order.refunds.length > 0 || canRecordRefund || canSendRefund) && (
             <section aria-labelledby="h-refunds" className={PANEL}>
               <h2 id="h-refunds" className="type-h3">
                 Refunds
@@ -296,6 +304,20 @@ async function Order({ params }: { params: Props["params"] }) {
                     </li>
                   ))}
                 </ul>
+              )}
+              {canSendRefund && (
+                <details>
+                  <summary className="cursor-pointer text-sm font-semibold">
+                    Send a refund
+                  </summary>
+                  <div className="mt-3">
+                    <SendRefundForm
+                      orderId={order.id}
+                      orderNo={order.orderNo}
+                      left={formatMoney(order.payment!.leftCents)}
+                    />
+                  </div>
+                </details>
               )}
               {canRecordRefund && (
                 <details>

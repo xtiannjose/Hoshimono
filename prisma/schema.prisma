@@ -880,6 +880,9 @@ enum RefundReason {
   // Recorded by staff: paid back outside the app, in the provider's
   // dashboard, in cash or by transfer (ADR 0023). Any number per Payment.
   staff
+  // Sent through the provider by an Admin from the Order page, for any
+  // reason written in an Order Note (ADR 0025 point 9). Any number.
+  admin
 }
 
 enum RefundStatus {
@@ -912,8 +915,9 @@ model Refund {
   claimId String?         @unique @map("claim_id") @db.Uuid
   claim   FreshnessClaim? @relation(fields: [claimId], references: [id], onDelete: Restrict)
 
-  // One Refund per Payment and reason, except claims (one per claim): a
-  // partial unique index in the migration, which Prisma cannot express.
+  // One Refund per Payment and reason, except claims (one per claim),
+  // staff records and Admin Refunds (any number): a partial unique index
+  // in the migration, which Prisma cannot express.
   @@index([paymentId, reason])
   @@map("refunds")
 }
@@ -1197,13 +1201,16 @@ model Notification {
   recipient   String
   orderId     String?             @map("order_id") @db.Uuid
   order       Order?              @relation(fields: [orderId], references: [id], onDelete: Restrict)
-  /// What a message not about an Order is about, such as "cart:<id>" (ADR 0014).
+  /// What a message not about an Order is about, such as "cart:<id>" (ADR 0014),
+  /// or which of an Order's refunds it tells, "refund:<id>" (ADR 0023, 0025).
   ref         String?
   provider    String
   providerRef String?             @map("provider_ref")
   createdAt   DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  @@unique([template, channel, orderId])
+  // Unique per template, channel and Order only where ref is null: a
+  // partial unique index in the migration, which Prisma cannot express.
+  @@index([template, channel, orderId])
   @@unique([template, channel, ref])
   @@map("notifications")
 }
