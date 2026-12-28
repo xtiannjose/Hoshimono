@@ -168,4 +168,11 @@ test("an approved Senior Citizen ID takes 5% off Qualifying Products, up to the 
   ).toBeVisible();
   await expect(dispatcher.getByText(/^Total₱595\.25$/)).toBeVisible();
   await expect(dispatcher.getByText(`${number}`).first()).toBeVisible();
+
+  // The Rider brings it back, so Jun ends with no stop and no cash:
+  // dispatch.spec.ts counts Jun's cash for the day.
+  await stop.getByText("Could not deliver").click();
+  await stop.getByLabel("What happened?").selectOption("Customer refused");
+  await stop.getByRole("button", { name: "Bring it back" }).click();
+  await expect(stop).toHaveCount(0, { timeout: 30_000 });
 });
