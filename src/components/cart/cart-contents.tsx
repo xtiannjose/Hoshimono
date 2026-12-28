@@ -18,9 +18,7 @@ export function CartLines({
   onNavigate?: () => void;
 }) {
   const t = useMessages().cart;
-  const totals = new Map(
-    view.priced.lines.map((l) => [l.productId, l.lineTotalCents])
-  );
+  const priced = new Map(view.priced.lines.map((l) => [l.productId, l]));
   return (
     <>
       {view.unavailableCount > 0 && (
@@ -35,7 +33,12 @@ export function CartLines({
             <CartLine
               key={line.product.id}
               line={line}
-              lineTotalCents={totals.get(line.product.id) ?? null}
+              lineTotalCents={
+                priced.get(line.product.id)?.lineTotalCents ?? null
+              }
+              seniorPwdCents={
+                priced.get(line.product.id)?.seniorPwdDiscountCents
+              }
               onNavigate={onNavigate}
             />
           ))}

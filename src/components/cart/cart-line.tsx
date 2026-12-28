@@ -23,11 +23,14 @@ import { SubstitutionSelect } from "./substitution-select";
 export function CartLine({
   line,
   lineTotalCents,
+  seniorPwdCents = 0,
   onNavigate,
 }: {
   line: CartLineView;
   /** From priceCart; null when the line is left out of the total. */
   lineTotalCents: number | null;
+  /** The line's Senior and PWD Discount, already out of its total (ADR 0026). */
+  seniorPwdCents?: number;
   onNavigate?: () => void;
 }) {
   const { product } = line;
@@ -71,9 +74,19 @@ export function CartLine({
         <small className="text-muted-foreground text-fine block">
           {t.cart.each(
             packSizeLabel(product.packSize, product.isWeighed, cartProduct),
-            formatMoney(product.priceCents)
+            // The 5% is on the regular price, in place of any Promotion.
+            formatMoney(
+              seniorPwdCents > 0
+                ? product.regularPriceCents
+                : product.priceCents
+            )
           )}
         </small>
+        {seniorPwdCents > 0 && (
+          <small className="text-fine block font-semibold">
+            {t.cart.seniorPwdLine(formatMoney(seniorPwdCents))}
+          </small>
+        )}
         {product.isWeighed && (
           <small className="text-muted-foreground text-fine block">
             {t.cart.finalByWeight}
@@ -121,7 +134,8 @@ export function CartLine({
                 {t.cart.notInTotal}
               </span>
             ) : (
-              formatMoney(lineTotalCents)
+              // Before the 5%, which the summary takes off as a row.
+              formatMoney(lineTotalCents + seniorPwdCents)
             )}
           </span>
         </div>

@@ -31,6 +31,13 @@ export function manilaDate(date: Date): string {
   }).format(date);
 }
 
+/** Monday 00:00 in Manila of the week an instant falls in. */
+export function manilaWeekStart(date: Date): Date {
+  const day = manilaDate(date);
+  const weekday = new Date(`${day}T00:00:00Z`).getUTCDay(); // 0 is Sunday
+  return addDays(new Date(`${day}T00:00:00+08:00`), -((weekday + 6) % 7));
+}
+
 const time = new Intl.DateTimeFormat("en-PH", {
   timeZone: ZONE,
   hour: "numeric",

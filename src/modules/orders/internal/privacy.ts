@@ -19,6 +19,10 @@ export function orderData(customerId: string) {
       contactPhone: true,
       riderNotes: true,
       subtotalCents: true,
+      seniorPwdDiscountCents: true,
+      discountIdKind: true,
+      discountIdName: true,
+      discountIdNumber: true,
       discountCents: true,
       deliveryFeeCents: true,
       totalCents: true,
@@ -29,6 +33,7 @@ export function orderData(customerId: string) {
           orderedQty: true,
           unitPriceCents: true,
           lineTotalCents: true,
+          seniorPwdDiscountCents: true,
           note: true,
         },
       },
@@ -46,7 +51,10 @@ export async function hasOpenOrders(customerId: string): Promise<boolean> {
   );
 }
 
-/** Takes the person out of their Orders: contact, address, notes, PIN. */
+/**
+ * Takes the person out of their Orders: contact, address, notes, PIN and
+ * the Discount ID they were given the Senior and PWD Discount for.
+ */
 export async function eraseOrderContacts(
   tx: Prisma.TransactionClient,
   customerId: string
@@ -58,6 +66,9 @@ export async function eraseOrderContacts(
       addressSnapshot: {},
       riderNotes: null,
       deliveryPin: null,
+      discountIdKind: null,
+      discountIdName: null,
+      discountIdNumber: null,
     },
   });
   await tx.orderLine.updateMany({

@@ -149,7 +149,7 @@ docker exec hoshimono-db psql -U postgres -c "CREATE DATABASE hoshimono_test;"
 docker exec hoshimono-db psql -U postgres -c "CREATE DATABASE hoshimono_e2e;"
 ```
 
-Point `DATABASE_URL` and `DIRECT_URL` at `postgresql://postgres:dev@localhost:5433/hoshimono`, and the Vitest URL in `.env.test` at `postgresql://postgres:dev@localhost:5433/hoshimono_test`. `npm run test:e2e` starts its own dev server on port 3100 against `hoshimono_e2e`, which it migrates, empties and re-seeds on every run (stop any other `next dev` first: two dev servers cannot share `.next`). Uploaded Product photos land in `public/media/` (git-ignored) until the R2 store exists.
+Point `DATABASE_URL` and `DIRECT_URL` at `postgresql://postgres:dev@localhost:5433/hoshimono`, and the Vitest URL in `.env.test` at `postgresql://postgres:dev@localhost:5433/hoshimono_test`. `npm run test:e2e` starts its own dev server on port 3100 against `hoshimono_e2e`, which it migrates, empties and re-seeds on every run (stop any other `next dev` first: two dev servers cannot share `.next`). Uploaded Product photos land in `public/media/` (git-ignored) until the R2 store exists. Discount ID photos are private and land in `.data/private-media/` (git-ignored; `PRIVATE_MEDIA_DIR` moves it), served only through `/api/discount-ids/[id]/photo`.
 
 **Test accounts.** The seed creates these, in every database (dev, test and e2e):
 

@@ -79,6 +79,13 @@ async function Receipt({ params }: { params: Props["params"] }) {
         <p>
           {r.address.line1}, {r.address.barangay}, {r.address.city}
         </p>
+        {r.seniorPwd && (
+          <p>
+            {r.seniorPwd.kind === "senior" ? "Senior Citizen ID" : "PWD ID"}{" "}
+            <span className="font-mono">{r.seniorPwd.number}</span>,{" "}
+            {r.seniorPwd.name}
+          </p>
+        )}
       </section>
       {!r.final && (
         <p className="bg-warn-soft text-warn rounded-card p-3 text-sm font-semibold">
@@ -112,6 +119,12 @@ async function Receipt({ params }: { params: Props["params"] }) {
                 <span className="text-muted-foreground block tabular-nums">
                   {l.detail}
                 </span>
+                {l.seniorPwdCents > 0 && (
+                  <span className="block tabular-nums">
+                    Less Senior and PWD Discount,{" "}
+                    {formatMoney(l.seniorPwdCents)}
+                  </span>
+                )}
                 {l.substitute && (
                   <span className="block">
                     In its place: {l.substitute.quantity} x {l.substitute.name},{" "}
@@ -120,13 +133,24 @@ async function Receipt({ params }: { params: Props["params"] }) {
                 )}
               </td>
               <td className="py-2 text-right tabular-nums">
-                {formatMoney(l.amountCents + (l.substitute?.amountCents ?? 0))}
+                {/* Before the 5%, which the totals take off as a row. */}
+                {formatMoney(
+                  l.amountCents +
+                    l.seniorPwdCents +
+                    (l.substitute?.amountCents ?? 0)
+                )}
               </td>
             </tr>
           ))}
         </tbody>
       </table>
       <dl className="grid gap-1 text-sm">
+        {r.seniorPwd && (
+          <Row
+            label="Senior and PWD Discount (5%)"
+            cents={-r.seniorPwd.cents}
+          />
+        )}
         <Row label="Delivery fee" cents={r.deliveryFeeCents} />
         {r.discountCents > 0 && (
           <Row label="Discount" cents={-r.discountCents} />

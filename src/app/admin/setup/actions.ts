@@ -15,6 +15,7 @@ import {
   updateZoneFees,
 } from "@/modules/delivery";
 import { recordAudits, requireStaff } from "@/modules/identity";
+import { setSeniorPwdCap } from "@/modules/pricing";
 
 export type SetupFormState = {
   errors: Record<string, string>;
@@ -138,6 +139,18 @@ export async function hubStatusAction(
   };
   await setHubStatus(hubId, status);
   return done(staff.id, "status", "hub", hubId, status);
+}
+
+/** The Senior and PWD Discount's weekly cap per Customer (ADR 0026), in pesos. */
+export async function seniorPwdCapAction(
+  _prev: SetupFormState,
+  fd: FormData
+): Promise<SetupFormState> {
+  const staff = await admin();
+  const cents = parseMoney(text(fd, "cap")) ?? Number.NaN;
+  const result = await setSeniorPwdCap(cents);
+  if (!result.ok) return { errors: result.errors };
+  return done(staff.id, "update", "discount_settings", "1", { cents });
 }
 
 /** Every Slot from one Manila date to another takes no new Orders. */

@@ -11,6 +11,7 @@ import {
   addWindowAction,
   closeSlotsAction,
   hubStatusAction,
+  seniorPwdCapAction,
   slotCapacityAction,
   windowAction,
   zoneFeesAction,
@@ -215,6 +216,32 @@ export function SlotCapacityForm({
         defaultValue={capacity}
         className={`${FIELD} w-20`}
       />
+      <Button type="submit" size="sm" variant="secondary" disabled={pending}>
+        Save
+      </Button>
+      <FormMessage state={state} />
+    </form>
+  );
+}
+
+/** The Senior and PWD Discount's weekly cap per Customer (ADR 0026). */
+export function SeniorPwdCapForm({ cap }: { cap: string }) {
+  const [state, action, pending] = useActionState(seniorPwdCapAction, initial);
+  return (
+    <form
+      key={formKey(state)}
+      action={action}
+      className="flex flex-wrap items-end gap-2"
+    >
+      <label className="grid gap-1 text-sm font-semibold">
+        Most off per Customer each week (₱)
+        <input
+          name="cap"
+          inputMode="decimal"
+          defaultValue={cap}
+          className={`${INLINE_FIELD} w-32`}
+        />
+      </label>
       <Button type="submit" size="sm" variant="secondary" disabled={pending}>
         Save
       </Button>

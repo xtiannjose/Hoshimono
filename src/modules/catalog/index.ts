@@ -30,6 +30,7 @@ export {
   getProductForAdmin,
   listProductChoices,
   listProductsForAdmin,
+  setProductQualifying,
   updateProduct,
 } from "./internal/admin/products";
 export type {

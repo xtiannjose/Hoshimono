@@ -475,10 +475,20 @@ function SummaryLines({ cart }: { cart: CartView }) {
                     m.cart.substitution[line.substitution.preference].label
                   )}
                 </small>
+                {total && total.seniorPwdDiscountCents > 0 && (
+                  <small className="text-fine block font-semibold">
+                    {m.cart.seniorPwdLine(
+                      formatMoney(total.seniorPwdDiscountCents)
+                    )}
+                  </small>
+                )}
               </span>
               <span className="font-semibold tabular-nums">
                 {total ? (
-                  formatMoney(total.lineTotalCents)
+                  // Before the 5%, which the summary takes off as a row.
+                  formatMoney(
+                    total.lineTotalCents + total.seniorPwdDiscountCents
+                  )
                 ) : (
                   <span className="text-muted-foreground text-sm font-medium">
                     {t.soldOut}

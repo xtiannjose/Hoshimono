@@ -25,6 +25,7 @@ export function CategoryRow({
   parentId,
   sortOrder,
   searchWords,
+  qualifying,
   productCount,
   depth,
   parents,
@@ -35,6 +36,8 @@ export function CategoryRow({
   sortOrder: number;
   /** Words its Products also answer to in search, such as "meat" for Pork. */
   searchWords: string;
+  /** Its Products are Qualifying Products (ADR 0026). */
+  qualifying: boolean;
   productCount: number;
   depth: number;
   parents: Option[];
@@ -110,6 +113,16 @@ export function CategoryRow({
             aria-describedby={`search-words-${id}`}
             className={FIELD}
           />
+        </label>
+        <label className="flex items-center gap-2 pb-2 text-sm font-semibold">
+          <input
+            type="checkbox"
+            name="qualifying"
+            defaultChecked={qualifying}
+            className="size-4 accent-[var(--ink)]"
+            aria-label={`${name} is Qualifying for the Senior and PWD Discount`}
+          />
+          Qualifying
         </label>
         <Button type="submit" size="sm" variant="secondary" disabled={saving}>
           Save

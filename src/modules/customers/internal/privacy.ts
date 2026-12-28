@@ -5,7 +5,7 @@ import { db } from "@/lib/db";
 // how it forgets the person.
 
 export async function customerProfileData(customerId: string) {
-  const [profile, addresses] = await Promise.all([
+  const [profile, addresses, discountId] = await Promise.all([
     db.customer.findUnique({
       where: { id: customerId },
       select: {
@@ -31,8 +31,28 @@ export async function customerProfileData(customerId: string) {
         isDefault: true,
       },
     }),
+    db.discountId.findUnique({
+      where: { customerId },
+      select: {
+        id: true,
+        kind: true,
+        nameOnId: true,
+        idNumber: true,
+        status: true,
+        decisionNote: true,
+        createdAt: true,
+      },
+    }),
   ]);
-  return { profile, addresses };
+  return {
+    profile,
+    addresses,
+    // The photo is never at a public URL: it opens while signed in (ADR 0026).
+    discountId: discountId && {
+      ...discountId,
+      photo: `/api/discount-ids/${discountId.id}/photo`,
+    },
+  };
 }
 
 /**
@@ -61,4 +81,18 @@ export async function eraseCustomerProfile(
     },
   });
   return before;
+}
+
+/** Deletes the Discount ID; returns its photo's key, removed after commit. */
+export async function eraseDiscountId(
+  tx: Prisma.TransactionClient,
+  customerId: string
+): Promise<string | null> {
+  const row = await tx.discountId.findUnique({
+    where: { customerId },
+    select: { photoKey: true },
+  });
+  if (!row) return null;
+  await tx.discountId.delete({ where: { customerId } });
+  return row.photoKey;
 }

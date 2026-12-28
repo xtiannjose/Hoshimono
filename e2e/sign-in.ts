@@ -23,7 +23,10 @@ export async function signIn(page: Page, email: string, next = "/account") {
   });
   await page.getByRole("textbox", { name: "Email" }).fill(email);
   await page.getByRole("button", { name: "Email me a link" }).click();
-  await expect(page.getByRole("status")).toContainText(email);
+  // Filtered: the dev server shows its own "Rendering..." status too.
+  await expect(
+    page.getByRole("status").filter({ hasText: email })
+  ).toBeVisible();
   const res = await page.request.get(
     `/api/dev/mailbox?email=${encodeURIComponent(email)}`
   );

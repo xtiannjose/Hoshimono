@@ -27,6 +27,8 @@ export type OrderDetail = OrderSummary & {
   /** Given back to the Customer so far, paid online. */
   refundedCents: number;
   subtotalCents: number;
+  /** Already out of the subtotal (ADR 0026). */
+  seniorPwdDiscountCents: number;
   discountCents: number;
   deliveryFeeCents: number;
   vatCents: number;
@@ -44,6 +46,7 @@ export type OrderDetail = OrderSummary & {
     quantity: number;
     unitPriceCents: number;
     lineTotalCents: number;
+    seniorPwdDiscountCents: number;
     weighed: boolean;
   }[];
   /** Oldest first. */
@@ -120,6 +123,7 @@ export async function getOrderByNumber(where: {
     finalTotalCents: order.finalTotalCents,
     refundedCents: order.payments[0]?.refundedCents ?? 0,
     subtotalCents: order.subtotalCents,
+    seniorPwdDiscountCents: order.seniorPwdDiscountCents,
     discountCents: order.discountCents,
     deliveryFeeCents: order.deliveryFeeCents,
     vatCents: order.vatCents,
@@ -137,6 +141,7 @@ export async function getOrderByNumber(where: {
       quantity: l.orderedQty,
       unitPriceCents: l.unitPriceCents,
       lineTotalCents: l.lineTotalCents,
+      seniorPwdDiscountCents: l.seniorPwdDiscountCents,
       weighed: l.orderedWeightGrams !== null,
     })),
     events: order.statusEvents,

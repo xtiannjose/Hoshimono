@@ -15,6 +15,7 @@ const ROUTES = [
   "/account/addresses",
   "/account/addresses/new",
   "/account/orders",
+  "/account/discount-id",
   "/admin",
 ];
 

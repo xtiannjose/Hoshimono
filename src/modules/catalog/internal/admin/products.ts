@@ -193,6 +193,19 @@ export async function listProductsForAdmin(input: {
   };
 }
 
+/**
+ * Mark a Product Qualifying for the Senior and PWD Discount or not; null
+ * follows its Category (ADR 0026). Kept out of productFields, which the
+ * CSV import shares.
+ */
+export async function setProductQualifying(
+  id: string,
+  qualifying: boolean | null,
+  client: Client = db
+): Promise<void> {
+  await client.product.update({ where: { id }, data: { qualifying } });
+}
+
 /** A Product with everything the edit form shows, any status. */
 export async function getProductForAdmin(id: string) {
   if (!isUuid(id)) return null;
@@ -208,6 +221,7 @@ export async function getProductForAdmin(id: string) {
     id: p.id,
     slug: p.slug,
     ...pick(p),
+    qualifying: p.qualifying,
     categorySlug: p.category.slug,
     images: p.images.map((i) => ({
       id: i.id,

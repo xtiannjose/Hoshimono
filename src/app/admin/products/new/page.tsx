@@ -40,6 +40,7 @@ async function NewProduct() {
           barcode: "",
           allergens: "",
           dietaryTags: "",
+          qualifying: "",
         }}
       />
     </section>

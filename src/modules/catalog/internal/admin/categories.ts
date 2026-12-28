@@ -91,7 +91,7 @@ export async function createCategory(
 
 /**
  * Rename, reorder or move a Category, or set the words its Products also
- * answer to in search. The slug (and URL) stays.
+ * answer to in search, or mark it Qualifying. The slug (and URL) stays.
  */
 export async function updateCategory(
   id: string,
@@ -100,6 +100,8 @@ export async function updateCategory(
     parentId?: string | null;
     sortOrder?: number;
     searchWords?: string;
+    /** Its Products, and its child Categories', are Qualifying (ADR 0026). */
+    qualifying?: boolean;
   },
   client: Client = db
 ): Promise<WriteResult> {
@@ -110,7 +112,9 @@ export async function updateCategory(
     parentId?: string | null;
     sortOrder?: number;
     searchWords?: string | null;
+    qualifying?: boolean;
   } = {};
+  if (patch.qualifying !== undefined) data.qualifying = patch.qualifying;
   if (patch.searchWords !== undefined) {
     const words = patch.searchWords.trim().replace(/\s+/g, " ");
     if (words.length > 60)
@@ -172,6 +176,7 @@ export async function listCategoriesForAdmin() {
       name: true,
       sortOrder: true,
       searchWords: true,
+      qualifying: true,
       _count: { select: { products: true } },
     },
   });
@@ -193,6 +198,7 @@ export async function getCategoryForAdmin(id: string) {
       parentId: true,
       sortOrder: true,
       searchWords: true,
+      qualifying: true,
     },
   });
 }

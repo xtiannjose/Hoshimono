@@ -9,12 +9,14 @@ import {
   listUpcomingSlots,
   listZonesForAdmin,
 } from "@/modules/delivery";
+import { getSeniorPwdCap } from "@/modules/pricing";
 
 import { AdminSkeleton, StaffGate } from "../staff-gate";
 import {
   AddWindowForm,
   CloseSlotsForm,
   HubStatusForm,
+  SeniorPwdCapForm,
   SlotCapacityForm,
   WindowForm,
   ZoneFeesForm,
@@ -41,11 +43,12 @@ export default function SetupPage() {
 /** Zone fees, the weekly Slot schedule and the next week's Slots (ADR 0012). */
 async function Setup() {
   const hubId = await getDefaultHubId();
-  const [zones, templates, slots, status] = await Promise.all([
+  const [zones, templates, slots, status, cap] = await Promise.all([
     listZonesForAdmin(),
     hubId ? listSlotTemplates(hubId) : [],
     hubId ? listUpcomingSlots(hubId) : [],
     hubId ? getHubStatus(hubId) : null,
+    getSeniorPwdCap(),
   ]);
   return (
     <section className="grid max-w-5xl gap-10">
@@ -100,6 +103,17 @@ async function Setup() {
           <CloseSlotsForm />
         </section>
       )}
+      <section aria-labelledby="h-senior-pwd" className="grid gap-4">
+        <h2 id="h-senior-pwd" className="type-h2">
+          Senior and PWD Discount
+        </h2>
+        <p className="text-muted-foreground max-w-2xl">
+          5% off Qualifying Products for Customers with an approved Discount ID,
+          up to this much off each week, Monday to Sunday. ₱125.00 is JAO 24-02
+          as we read it, to confirm with the accountant.
+        </p>
+        <SeniorPwdCapForm cap={(cap / 100).toFixed(2)} />
+      </section>
       <section aria-labelledby="h-schedule" className="grid gap-4">
         <h2 id="h-schedule" className="type-h2">
           Weekly Slot schedule

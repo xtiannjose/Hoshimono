@@ -6,6 +6,7 @@ import { MAX_NOTE_LENGTH } from "@/lib/cart-limits";
 import { addDays } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { getProductSummaries, type ProductSummary } from "@/modules/catalog";
+import { approvedDiscountId } from "@/modules/customers";
 import {
   getAvailability,
   type Availability,
@@ -15,6 +16,7 @@ import {
   MAX_LINE_QUANTITY,
   checkVoucher,
   priceCart,
+  seniorPwdCapLeft,
   type VoucherRefusal,
   type VoucherTerms,
   type PricedCart,
@@ -72,6 +74,11 @@ export type CartView = {
    * why. Whether it met its minimum spend is in priced.voucher.
    */
   voucher: { code: string; problem: VoucherProblem | null } | null;
+  /**
+   * Set for a Customer with an approved Discount ID: the Senior and PWD
+   * Discount left this week, which priced the Cart (ADR 0026).
+   */
+  seniorPwd: { capLeftCents: number } | null;
 };
 
 export type SetQuantityResult =
@@ -284,11 +291,13 @@ export async function getCart(
     ];
   });
 
-  const voucher = await cartVoucher(
-    owner,
-    cart?.voucherCode ?? null,
-    context.now ?? new Date(readAt)
-  );
+  const now = context.now ?? new Date(readAt);
+  const [voucher, seniorPwd] = await Promise.all([
+    cartVoucher(owner, cart?.voucherCode ?? null, now),
+    lines.some((l) => l.product.qualifying)
+      ? seniorPwdAllowance(owner, now)
+      : null,
+  ]);
   const priced = priceCart(
     lines
       .filter((l) => l.stock !== "out")
@@ -296,10 +305,12 @@ export async function getCart(
         productId: l.product.id,
         quantity: l.quantity,
         unitPriceCents: l.product.priceCents,
+        regularUnitCents: l.product.regularPriceCents,
+        qualifying: l.product.qualifying,
         taxClass: l.product.taxClass,
         isWeighed: l.product.isWeighed,
       })),
-    { zone: context.zone, voucher: voucher?.terms ?? null }
+    { zone: context.zone, voucher: voucher?.terms ?? null, seniorPwd }
   );
 
   return {
@@ -310,7 +321,18 @@ export async function getCart(
     version: cartVersion(rows),
     readAt,
     voucher: voucher && { code: voucher.code, problem: voucher.problem },
+    seniorPwd,
   };
+}
+
+/** Only a signed-in Customer with an approved Discount ID (ADR 0026). */
+async function seniorPwdAllowance(
+  owner: CartOwner | null,
+  now: Date
+): Promise<{ capLeftCents: number } | null> {
+  if (!owner || !("customerId" in owner)) return null;
+  if (!(await approvedDiscountId(owner.customerId))) return null;
+  return { capLeftCents: await seniorPwdCapLeft(owner.customerId, now) };
 }
 
 /** The Cart's Voucher, checked for this Customer now (ADR 0015). */
