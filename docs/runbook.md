@@ -323,7 +323,17 @@ Once the Order is **Delivered**, file a Freshness Claim for the Customer. It wor
 2. Choose the "Item", set "What was wrong" to Missing, and fill in "How many" and "What the Customer said".
 3. Press **File the claim**. The claim's page opens.
 4. Approve it there (see [section 9](#9-a-freshness-claim-dispute)). Paid with GCash or card, the money goes back by refund through the normal ledger. Paid in cash, it becomes a Voucher.
-5. If that item already has a claim, an Admin gives the difference as a Voucher from the Order page instead (see [section 9](#9-a-freshness-claim-dispute), "Goodwill Voucher"), or refunds it in the PayMongo dashboard **(dashboard only)** and records it (below). Add an Order Note saying why.
+5. If that item already has a claim, an Admin gives the difference as a Voucher from the Order page instead (see [section 9](#9-a-freshness-claim-dispute), "Goodwill Voucher"). Paid with GCash or card, an Admin can send it as a refund instead (below, "Send a refund").
+
+**Send a refund** (Admins, GCash or card). Use it for any reason the other tools do not cover: a late delivery, an item missing after its claim, a goodwill gesture.
+
+1. On the Order page, under **Refunds**, open "Send a refund". It shows only while some of an online payment is left to refund.
+2. Type "Amount to refund (₱)". The label says how much is left.
+3. Fill in "Reason for the refund". It goes in the Order's notes and the audit log, never to the Customer.
+4. Tick "A refund cannot be undone" and press **Send the refund**. The page says "Sent to PayMongo. The Customer is told once it goes through."
+5. **Refunds** lists it as "Sent by an Admin". An Order Note says "Refunded ₱...: <reason>". The payment shows "Partly refunded", or "Refunded" once nothing is left.
+6. When PayMongo confirms, the Customer gets a text and an email: "We refunded ₱... to your GCash for order SW-...". If PayMongo gives no clear answer, the refund waits in **Refunds to check** ([2c](#2c-a-refund-in-refunds-to-check)).
+7. It cannot go past what is left: "Up to ₱... is left to refund." A cash Order cannot use it: give the cash back by hand and record it (below).
 
 **Record money given back outside the app** (Admins). Use it after the money went back: a refund made in the PayMongo dashboard, or cash or a GCash transfer by hand.
 
@@ -339,8 +349,6 @@ Once the Order is **Delivered**, file a Freshness Claim for the Customer. It wor
    - A GCash or card Order's payment shows "Partly refunded" or "Refunded".
    - A cash Order stays "Cash collected", and the Rider's cash day does not change.
 6. It cannot go past what is left: "Up to ₱... is left to give back." Like any refund, it cannot be undone in the app, so record it only after the money went.
-
-> **Not possible in the app yet:** sending a refund through PayMongo from the app for anything other than a cancel, a pick or a Freshness Claim. Refund in the PayMongo dashboard, then record it as above.
 
 **Tell the Customer:**
 
@@ -1031,7 +1039,7 @@ How Freshness Claims work (ADR 0016):
 2. Press **Give the Voucher**. The page says "Given, and the Customer is told."
 3. The Customer gets the code by text and email. It is for them only, with no minimum spend, for 90 days. The reason goes in the Order's notes.
 
-> **Not possible in the app yet:** changing an approved claim, or sending more to GCash or the card from the app than an approved claim gave. For that, refund in the PayMongo dashboard **(dashboard only)**, then record it on the Order page ([2a](#2a-too-little-was-refunded), "Record money given back outside the app").
+> **Not possible in the app yet:** changing an approved claim. To give more to GCash or the card than the claim gave, an Admin sends a refund from the Order page ([2a](#2a-too-little-was-refunded), "Send a refund").
 
 ### Tell the Customer
 
@@ -1090,6 +1098,7 @@ The steps above use these tools. This is the quick list.
 | Deliver to an address in another Zone (29 Oct) ([7](#7-the-customer-cannot-give-the-delivery-pin-or-the-delivery-fails))                                             | Order page, **Delivery**, **Change the address**                                                                     | Any saved address the same Hub delivers to; the Delivery Fee stays as placed. Another Hub is refused                                                                                                                                                                                  |
 | Find an Order's payment in PayMongo (29 Oct) ([1c](#1c-charged-twice-or-money-the-app-does-not-know-about))                                                          | Order page, under the status line, and **Refunds** (Admins)                                                          | "In PayMongo: checkout `<id>`, payment `<id>`", and each sent refund's PayMongo refund id                                                                                                                                                                                             |
 | Money given back outside the app: a PayMongo dashboard refund, cash or a transfer (29 Oct) ([2a](#2a-too-little-was-refunded), [6](#6-a-riders-cash-does-not-match)) | Order page, **Refunds**, "Record money given back outside the app", **Record it** (Admins)                           | Records it as "Recorded by staff", never past what is left, with an Order Note. A PayMongo refund id gets the app's refund text; another way gets none, so text the Customer. A cash Order stays "Cash collected" and the Rider's cash day is unchanged. Audited as `refund_recorded` |
+| Give money back to GCash or the card for any reason (28 Dec) ([2a](#2a-too-little-was-refunded))                                                                     | Order page, **Refunds**, "Send a refund", **Send the refund** (Admins)                                               | Sends it through PayMongo, up to what is left; the reason goes in the notes. The Customer is told once PayMongo confirms                                                                                                                                                              |
 | A refund to check was paid back another way (29 Oct) ([2c](#2c-a-refund-in-refunds-to-check))                                                                        | **Refunds to check**, "Or paid back another way: how?", **Paid back another way**                                    | Clears it with how it was paid, and the app sends no refund message: text the Customer. **It went through** and **It did not: send again** work as before. Audited as `refund_paid_elsewhere`                                                                                         |
 | Fix one Order's cash after the day is counted (29 Oct) ([6](#6-a-riders-cash-does-not-match))                                                                        | **Cash**, "Correct one Order's cash"                                                                                 | The count's recorded total follows, so the short or over line updates. Never below what was given back                                                                                                                                                                                |
 | PayMongo took a different amount (29 Oct) ([1a](#1a-paid-but-still-waiting-for-payment))                                                                             | Order page of an Order "Waiting for payment", **PayMongo took a different amount?**, **Cancel the Order** (Admins)   | After you refund it in the PayMongo dashboard: cancels it, with what happened in the History. The Customer is told and the items go back to their Cart. The right amount arriving later is refunded on its own                                                                        |
@@ -1103,5 +1112,4 @@ Listed where they come up above. Collected here for the backlog:
 1. Error alerts: Sentry is not wired in. Until it is, the alerting check (`/api/health?deep=1`, see "Where the technical person looks") names failed jobs, a stopped cron, unmatched payment events, refunds to check and full Slots.
 2. Charge a Customer more after checkout, or take back a refund ([2b](#2b-too-much-was-refunded)).
 3. Change an Order's Hub (cancel, and the Customer orders again) ([7](#7-the-customer-cannot-give-the-delivery-pin-or-the-delivery-fails)).
-4. Send a refund through PayMongo from the app for another reason than a cancel, a pick or a Freshness Claim, or change an approved claim. This is a business rule to decide. Until then, refund in the PayMongo dashboard and record it on the Order ([2a](#2a-too-little-was-refunded), [9](#9-a-freshness-claim-dispute)).
-5. Record a second PayMongo payment for one Order, or its refund. The app knows one payment per Order, so the extra one stays in an Order Note ([1c](#1c-charged-twice-or-money-the-app-does-not-know-about)).
+4. Record a second PayMongo payment for one Order, or its refund. The app knows one payment per Order, so the extra one stays in an Order Note ([1c](#1c-charged-twice-or-money-the-app-does-not-know-about)).

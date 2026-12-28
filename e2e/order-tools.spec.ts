@@ -71,6 +71,28 @@ test("an Admin records a missed payment, texts, gives a Voucher and cancels", as
     admin.getByText(/^In PayMongo: checkout fake_cs_/)
   ).toContainText("payment pay_seen_in_dashboard");
 
+  // An Admin Refund (ADR 0025): PayMongo sends it and the Customer is told,
+  // without the reason, which stays in the notes.
+  await admin.locator("summary", { hasText: "Send a refund" }).click();
+  await admin.getByLabel(/^Amount to refund \(₱\), up to ₱/).fill("20");
+  await admin
+    .getByLabel(/^Reason for the refund/)
+    .fill("Milk was close to its date");
+  await admin.getByLabel("A refund cannot be undone").check();
+  await admin.getByRole("button", { name: "Send the refund" }).click();
+  await expect(
+    admin.getByText(
+      "Sent to PayMongo. The Customer is told once it goes through."
+    )
+  ).toBeVisible({ timeout: 30_000 });
+  await expect
+    .poll(texts)
+    .toContain(`We refunded ₱20.00 to your GCash for order ${orderNo}.`);
+  await expect(admin.getByText("Sent by an Admin")).toBeVisible();
+  await expect(
+    admin.getByText("Refunded ₱20.00: Milk was close to its date")
+  ).toBeVisible();
+
   await admin
     .getByLabel("Text the Customer")
     .fill("Hi! Your order is confirmed. See you this afternoon.");

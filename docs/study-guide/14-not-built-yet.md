@@ -12,7 +12,7 @@ From roadmap section 0, as of 28 December:
 
 1. **Three launch additions** the owner decided on 28 December ([ADR 0025](../adr/0025-launch-specification.md)), built test-first:
    - the **Senior and PWD Discount**: 5% on Qualifying Products, up to a weekly cap, for a Customer whose Discount ID staff approved; on a line, the better of it or a Promotion;
-   - an **Admin Refund** from the Order page, for any reason, with a written reason;
+   - an **Admin Refund** from the Order page, for any reason, with a written reason (built 28 December, chapter 7);
    - a **choice for cash-Order Claims**: a Voucher, or a GCash or bank transfer staff send within 2 working days.
 2. **The Phase 4 dry run with people.** The screens have been through a full simulated day of 20 Orders (`npm run db:dry-run`, `e2e/dry-run.spec.ts`). The exit criterion still needs one Picker and one Rider working 20 Orders with **no developer help**. [`docs/dry-run.md`](../dry-run.md) is their checklist.
 3. **A native speaker checks the Filipino** in `src/i18n/fil.ts` and the message words in `src/modules/notifications/internal/words.ts`. Only sign-in codes, the Substitution answer page and the stop page are still English.
@@ -39,7 +39,6 @@ From roadmap section 0, as of 28 December:
 **Still not possible in the app**, and why (the runbook's last section, "Things the app cannot do yet", keeps the list):
 
 - Charging a Customer more after checkout, or taking back a refund: one payment per Order, and the owner confirmed on 28 December that a Customer is never charged more.
-- A refund for anything but a cancel, a pick or a Freshness Claim: decided on 28 December (an Admin Refund from the Order page), not built yet. Until then, staff refund in PayMongo's dashboard and record it.
 - Changing an Order's Hub: staff cancel it and the Customer orders again. Not needed while there is one Hub.
 - Recording a second PayMongo payment for one Order (rare: two checkouts paid at once): staff refund the extra in PayMongo's dashboard and keep it in an Order Note. The owner kept this manual.
 - Sentry error alerts: they need the Sentry account.

@@ -8,6 +8,7 @@ import {
   ORDER_CANCELLED_JOB,
   ORDER_CONFIRMED_JOB,
   recordRefundByStaff,
+  refundByAdmin,
 } from "@/modules/orders";
 import {
   createPaymongo,
@@ -839,5 +840,141 @@ describe("refunds staff record (ADR 0023)", () => {
       where: { paymentId: payment.id },
     });
     expect(await queued(REFUND_JOB, "refundId", refund.id)).toBe(0);
+  });
+});
+
+describe("Admin Refunds (ADR 0025)", () => {
+  const ADMIN = seedId("staff:admin");
+
+  async function paidOrder(amountCents: number) {
+    const { paymentId, sessionId } = await onlinePayment(amountCents);
+    const body = paidEvent({ sessionId, amount: amountCents });
+    await handleWebhook(paymongo, body, signed(body));
+    return db.payment.findUniqueOrThrow({ where: { id: paymentId } });
+  }
+
+  it("refuses more than is left, no amount, no reason, or a cash Order", async () => {
+    const { orderId } = await paidOrder(30000);
+    const why = "Rider was rude, goodwill";
+    const left = {
+      ok: false,
+      errors: { amount: "Up to ₱300.00 is left to refund." },
+    };
+    expect(
+      await refundByAdmin(orderId, ADMIN, { amountCents: 30001, why })
+    ).toEqual(left);
+    expect(
+      await refundByAdmin(orderId, ADMIN, { amountCents: 0, why })
+    ).toEqual(left);
+    expect(
+      await refundByAdmin(orderId, ADMIN, { amountCents: Number.NaN, why })
+    ).toEqual(left);
+    expect(
+      await refundByAdmin(orderId, ADMIN, { amountCents: 5000, why: "  " })
+    ).toMatchObject({ ok: false, errors: { why: expect.any(String) } });
+
+    const cash = await db.payment.update({
+      where: { id: (await onlinePayment(50000)).paymentId },
+      data: { method: "cod", status: "cod_collected", capturedCents: 50000 },
+    });
+    expect(
+      await refundByAdmin(cash.orderId, ADMIN, { amountCents: 5000, why })
+    ).toEqual({
+      ok: false,
+      errors: { form: "Paid in cash: give it back by hand and record it." },
+    });
+    expect(
+      await db.refund.count({
+        where: { paymentId: { in: [cash.id] }, reason: "admin" },
+      })
+    ).toBe(0);
+    expect(
+      await db.refund.count({
+        where: { payment: { orderId }, reason: "admin" },
+      })
+    ).toBe(0);
+  });
+
+  it("sends as many as an Admin needs, up to what was paid, each with its reason", async () => {
+    const payment = await paidOrder(30000);
+    const { orderId } = payment;
+    expect(
+      await refundByAdmin(orderId, ADMIN, {
+        amountCents: 10000,
+        why: "Delivery came 2 hours late",
+      })
+    ).toEqual({ ok: true });
+    expect(
+      await db.order.findUniqueOrThrow({ where: { id: orderId } })
+    ).toMatchObject({ paymentStatus: "partially_refunded" });
+    expect(
+      await refundByAdmin(orderId, ADMIN, {
+        amountCents: 20000,
+        why: "Customer moved abroad",
+      })
+    ).toEqual({ ok: true });
+
+    const refunds = await db.refund.findMany({
+      where: { paymentId: payment.id },
+      orderBy: { amountCents: "asc" },
+    });
+    expect(refunds).toMatchObject([
+      { reason: "admin", status: "pending", amountCents: 10000 },
+      { reason: "admin", status: "pending", amountCents: 20000 },
+    ]);
+    for (const r of refunds)
+      expect(await queued(REFUND_JOB, "refundId", r.id)).toBe(1);
+    expect(
+      await db.order.findUniqueOrThrow({ where: { id: orderId } })
+    ).toMatchObject({ paymentStatus: "refunded" });
+    expect(
+      (
+        await db.orderNote.findMany({
+          where: { orderId },
+          orderBy: { createdAt: "asc" },
+        })
+      ).map((n) => [n.staffId, n.text])
+    ).toEqual([
+      [ADMIN, "Refunded ₱100.00: Delivery came 2 hours late"],
+      [ADMIN, "Refunded ₱200.00: Customer moved abroad"],
+    ]);
+    expect(
+      await refundByAdmin(orderId, ADMIN, { amountCents: 1, why: "More" })
+    ).toEqual({
+      ok: false,
+      errors: { amount: "Up to ₱0.00 is left to refund." },
+    });
+  });
+
+  it("leaves a later cancel only the rest, and is sent once", async () => {
+    const payment = await paidOrder(30000);
+    await refundByAdmin(payment.orderId, ADMIN, {
+      amountCents: 5000,
+      why: "Goodwill",
+    });
+    expect(
+      await db.$transaction((tx) =>
+        refundOrderPayment(tx, payment.orderId, "cancelled")
+      )
+    ).toBe(25000);
+
+    const { id } = await db.refund.findFirstOrThrow({
+      where: { paymentId: payment.id, reason: "admin" },
+    });
+    const calls: number[] = [];
+    const provider = {
+      name: "paymongo",
+      refund: async (_ref: string, amountCents: number) => {
+        calls.push(amountCents);
+        return { ok: true, refundRef: "ref_admin_1" };
+      },
+    } as unknown as PaymentProvider;
+    await sendRefund(id, () => provider);
+    await sendRefund(id, () => provider);
+    expect(calls).toEqual([5000]);
+    expect(await db.refund.findUniqueOrThrow({ where: { id } })).toMatchObject({
+      status: "sent",
+      providerRef: "ref_admin_1",
+    });
   });
 });

@@ -262,6 +262,17 @@ Sometimes the money goes back without the app: a refund an Admin makes in PayMon
 - One paid another way gets no message, because the app cannot say how it went. Staff text the Customer.
 - Like every refund, it cannot be undone in the app, so staff record it only after the money went.
 
+### Admin Refunds
+
+Since 28 December an Admin can also send money back through PayMongo for any reason, from the Order page (`sendAdminRefund`, wrapped by `orders.refundByAdmin`; [ADR 0025](../adr/0025-launch-specification.md) point 9). Use it for a late delivery, an item missing after its claim, or a goodwill gesture:
+
+- It is a `refunds` row with reason `admin`, created `pending`, and any number of them can sit on one Payment. The `payment.refund` job sends it exactly like a cancel or pick refund, so an unclear answer lands in "Refunds to check".
+- It locks the Payment first, so two Admins at once can never send more than is left. A later cancel or pick refund takes only what remains.
+- GCash and card only. A cash Order's money goes back by hand, recorded as above.
+- The written reason goes into an Order Note (in the same transaction) and the audit log (`refund_sent`). The Customer's text and email say only how much went back and where, once per refund.
+
+Each refund message is logged once per refund (`ref` `refund:<id>`). Until 28 December the notices table also allowed only one message per template and Order, so a second staff record on one Order failed to log after the text went out, and the job's retries texted the Customer again. That uniqueness now holds only for messages without a `ref`.
+
 ## 7.9 What the Customer sees
 
 - On the Order page: the estimated total with a note while weighed Products are not yet weighed, then the Final Total once it differs, and the amount refunded to GCash or card.

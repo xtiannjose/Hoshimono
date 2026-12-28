@@ -27,7 +27,7 @@ Before the PRD was rewritten as v1.0, the owner settled every open product and l
 
 **Money**
 
-9. An Admin can send a Refund from the Order page for any reason, with a written reason, never more than is left of the payment. It replaces refunding in PayMongo's dashboard and recording it by hand (runbook, "Things the app cannot do yet", item 4). Not built yet.
+9. An Admin can send a Refund from the Order page for any reason, with a written reason, never more than is left of the payment. It replaces refunding in PayMongo's dashboard and recording it by hand (runbook, "Things the app cannot do yet", item 4). Built 28 Dec on `feat/admin-refund`: a refund reason `admin`, any number per payment; GCash and card only (cash goes back by hand with the ADR 0023 tool); the reason stays in an Order Note and the audit log, and the Customer gets the usual refund message.
 10. A Customer is never charged more after Checkout: one payment per Order, and Hoshimono absorbs any shortfall. This is the promise of [ADR 0008](0008-weighed-items-online-and-refunds.md).
 11. An Order never moves to another Hub while there is one Hub: staff cancel it and the Customer orders again. A second payment on one Order stays manual: staff refund it in PayMongo's dashboard and keep an Order Note.
 12. **Amends ADR 0016 point 4.** An approved Freshness Claim on a cash Order is paid back the way the Customer chose when filing: a Voucher, as today, or a GCash or bank transfer to the number they typed. Staff send a transfer within 2 working days, record it with the tool of [ADR 0023](0023-money-given-back-outside-the-app.md), and the Customer is told. A Voucher-only rule risks trouble under RA 7394. Not built yet.

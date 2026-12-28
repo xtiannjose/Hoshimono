@@ -9,7 +9,12 @@ import type {
 } from "@/generated/prisma/enums";
 import { db, type Client } from "@/lib/db";
 import { normalizePhone } from "@/lib/phone";
-import { recordStaffRefund, type StaffRefundInput } from "@/modules/payments";
+import { formatMoney } from "@/lib/money";
+import {
+  recordStaffRefund,
+  sendAdminRefund,
+  type StaffRefundInput,
+} from "@/modules/payments";
 
 import { getOrderByNumber, type OrderDetail } from "./read";
 import { nextStatuses } from "./status";
@@ -127,6 +132,8 @@ export type StaffOrderDetail = OrderDetail & {
     method: PaymentMethod;
     status: PaymentStatus;
     amountCents: number;
+    /** Taken and not yet refunded: the most an Admin Refund can send. */
+    leftCents: number;
     /** The provider's checkout and payment ids, to find it in its dashboard. */
     providerRef: string | null;
     paymentRef: string | null;
@@ -177,6 +184,8 @@ export async function getOrderForStaff(
           method: true,
           status: true,
           amountCents: true,
+          capturedCents: true,
+          refundedCents: true,
           providerRef: true,
           paymentRef: true,
           refunds: {
@@ -235,6 +244,8 @@ export async function getOrderForStaff(
           method: order.payments[0].method,
           status: order.payments[0].status,
           amountCents: order.payments[0].amountCents,
+          leftCents:
+            order.payments[0].capturedCents - order.payments[0].refundedCents,
           providerRef: order.payments[0].providerRef,
           paymentRef: order.payments[0].paymentRef,
         }
@@ -301,6 +312,39 @@ export async function recordRefundByStaff(
         data: { paymentStatus: result.status },
       });
     }
+    return { ok: true as const };
+  });
+}
+
+/**
+ * An Admin Refund (ADR 0025 point 9): sent through PayMongo for any
+ * reason, written in an Order Note in the same transaction. The Order's
+ * payment status follows. Audited by the caller; a form result.
+ */
+export async function refundByAdmin(
+  orderId: string,
+  staffId: string,
+  input: { amountCents: number; why: string }
+): Promise<
+  | { ok: true }
+  | { ok: false; errors: { amount?: string; why?: string; form?: string } }
+> {
+  const why = input.why.trim();
+  const note = `Refunded ${formatMoney(input.amountCents || 0)}: ${why}`;
+  if (!why)
+    return { ok: false, errors: { why: "Say why the Customer gets it." } };
+  if (note.length > MAX_ORDER_NOTE_LENGTH)
+    return { ok: false, errors: { why: "Keep the reason shorter." } };
+  return db.$transaction(async (tx) => {
+    // The Order first, then its Payment, as a cancel locks them.
+    await tx.$queryRaw`SELECT id FROM orders WHERE id = ${orderId}::uuid FOR UPDATE`;
+    const result = await sendAdminRefund(tx, orderId, input.amountCents);
+    if (!result.ok) return result;
+    await tx.order.update({
+      where: { id: orderId },
+      data: { paymentStatus: result.status },
+    });
+    await tx.orderNote.create({ data: { orderId, staffId, text: note } });
     return { ok: true as const };
   });
 }

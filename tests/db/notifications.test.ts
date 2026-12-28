@@ -181,6 +181,29 @@ describe("sendRefundIssued", () => {
     // No em-dashes in Customer copy (CLAUDE.md).
     expect(sent.every((s) => !s.text.includes("—"))).toBe(true);
   });
+
+  it("tells each Admin Refund once, and never its written reason", async () => {
+    await db.notification.deleteMany({ where: { orderId } });
+    const { sent, providers } = recorder();
+    const admin = (refundId: string) => ({
+      ...refund("cancelled"),
+      reason: "admin" as const,
+      refundId,
+    });
+    await sendRefundIssued(admin("refund-a"), providers);
+    await sendRefundIssued(admin("refund-a"), providers);
+    await sendRefundIssued(admin("refund-b"), providers);
+
+    expect(sent.map((s) => s.channel)).toEqual([
+      "email",
+      "sms",
+      "email",
+      "sms",
+    ]);
+    expect(sent[1].text).toBe(
+      "Hoshimono: We refunded ₱134.50 to your GCash for order SW-261002-TEST. It usually shows within a day."
+    );
+  });
 });
 
 describe("sendSubstitutionAsked", () => {

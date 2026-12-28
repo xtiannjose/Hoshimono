@@ -19,8 +19,11 @@ export type RefundNotice = {
   /** Formatted, such as "₱134.50". */
   amount: string;
   method: "gcash" | "card";
-  reason: "cancelled" | "picked" | "late_payment" | "staff";
-  /** Staff record several refunds per Order (ADR 0023): each told once. */
+  reason: "cancelled" | "picked" | "late_payment" | "staff" | "admin";
+  /**
+   * Staff record several refunds per Order (ADR 0023), and Admins send
+   * several (ADR 0025): each told once.
+   */
   refundId?: string;
   trackingUrl: string;
 };
@@ -28,7 +31,7 @@ export type RefundNotice = {
 /**
  * Refund email and SMS (ADR 0008), once per refund: an Order has at most
  * one refund per reason, so the reason names the template, except those
- * staff record, named by their id too.
+ * staff record and Admin Refunds, named by their id too.
  */
 export async function sendRefundIssued(
   notice: RefundNotice,
@@ -44,7 +47,7 @@ export async function sendRefundIssued(
   const template = `refund_${notice.reason}`;
   const { orderId } = notice;
   const about =
-    notice.reason === "staff"
+    notice.reason === "staff" || notice.reason === "admin"
       ? { orderId, ref: `refund:${notice.refundId}` }
       : { orderId };
 

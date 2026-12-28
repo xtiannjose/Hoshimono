@@ -275,6 +275,60 @@ export async function recordStaffRefund(
   return { ok: true, online, status };
 }
 
+/**
+ * An Admin Refund (ADR 0025 point 9): an Admin sends part of an online
+ * Payment back through the provider, for any reason. Any number per
+ * Payment, never past what is left; sent and told by REFUND_JOB after
+ * commit. Cash goes back by hand, recorded with recordStaffRefund. In the
+ * caller's transaction; a form result (ADR 0009).
+ */
+export async function sendAdminRefund(
+  tx: Prisma.TransactionClient,
+  orderId: string,
+  amountCents: number
+): Promise<
+  | { ok: true; status: PaymentStatus }
+  | { ok: false; errors: { amount?: string; form?: string } }
+> {
+  // Row lock: two Admins at once cannot both take the same remainder.
+  const [payment] = await tx.$queryRaw<
+    {
+      id: string;
+      method: PaymentMethod;
+      captured_cents: number;
+      refunded_cents: number;
+    }[]
+  >`SELECT id, method, captured_cents, refunded_cents FROM payments
+    WHERE order_id = ${orderId}::uuid AND captured_cents > 0
+    ORDER BY created_at DESC LIMIT 1 FOR UPDATE`;
+  if (!payment)
+    return { ok: false, errors: { form: "Nothing was paid for this Order." } };
+  if (payment.method === "cod")
+    return {
+      ok: false,
+      errors: { form: "Paid in cash: give it back by hand and record it." },
+    };
+  const left = payment.captured_cents - payment.refunded_cents;
+  if (!Number.isInteger(amountCents) || amountCents < 1 || amountCents > left)
+    return {
+      ok: false,
+      errors: { amount: `Up to ${formatMoney(left)} is left to refund.` },
+    };
+  const refund = await tx.refund.create({
+    data: { paymentId: payment.id, reason: "admin", amountCents },
+    select: { id: true },
+  });
+  const refunded = payment.refunded_cents + amountCents;
+  const status: PaymentStatus =
+    refunded === payment.captured_cents ? "refunded" : "partially_refunded";
+  await tx.payment.update({
+    where: { id: payment.id },
+    data: { refundedCents: refunded, status },
+  });
+  await enqueueJob(tx, REFUND_JOB, { refundId: refund.id });
+  return { ok: true, status };
+}
+
 export type RefundToCheck = {
   id: string;
   amountCents: number;
