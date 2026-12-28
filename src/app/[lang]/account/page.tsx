@@ -26,6 +26,7 @@ const PAGES = [
   ["addresses", "/account/addresses"],
   ["lists", "/account/lists"],
   ["invite", "/account/invite"],
+  ["discountId", "/account/discount-id"],
 ] as const;
 
 export default async function AccountPage() {

@@ -14,6 +14,7 @@ import {
   deliverWithoutPinAction,
   failedAction,
   handOverAction,
+  idMismatchAction,
   sendOutAction,
   type DispatchFormState,
 } from "./actions";
@@ -217,6 +218,26 @@ const MISSED = [
 ] as const;
 
 /** The Rider could not deliver: why. */
+/** The Senior or PWD ID shown at the door did not match (ADR 0026). */
+export function IdMismatchForm({ orderId }: { orderId: string }) {
+  const [state, action, pending] = useActionState(
+    idMismatchAction.bind(null, orderId),
+    initial
+  );
+  return state.saved ? (
+    <p role="status" className="text-sm font-semibold">
+      Noted for the Hub. Deliver at the same price.
+    </p>
+  ) : (
+    <form action={action} className="grid gap-1">
+      <Button type="submit" size="sm" variant="secondary" disabled={pending}>
+        ID did not match
+      </Button>
+      <FormMessage state={state} />
+    </form>
+  );
+}
+
 export function FailedForm({ orderId }: { orderId: string }) {
   const [state, action, pending] = useActionState(
     failedAction.bind(null, orderId),

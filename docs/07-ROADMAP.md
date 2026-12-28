@@ -10,12 +10,14 @@ Resume here: read this section, then the batch named first under Next.
 
 **Done**
 
-- 28 Dec, `feat/admin-refund` ([ADR 0025](adr/0025-launch-specification.md) point 9): the Admin Refund. On the Order page, under **Refunds**, an Admin sends part of a GCash or card payment back through PayMongo for any reason, never past what is left. The reason goes in an Order Note and the audit log (`refund_sent`), not to the Customer, who is told once PayMongo confirms. A new refund reason, `admin`, allows any number per payment; cash still goes back by hand with the ADR 0023 tool. Also fixed: a second message about one Order's refunds (two staff records, or two Admin Refunds) failed to log after it was sent, so every retry texted the Customer again; such messages are now unique per refund. The runbook no longer lists sending a refund from the app as impossible.
-- 28 Dec, `docs/prd-v1` ([ADR 0025](adr/0025-launch-specification.md)): the owner settled every open product and launch question (business, tax, Hub and Zones, fees, Slots, Riders, providers, support, the Senior and PWD Discount, launch months). The PRD is v1.0: the app as built plus those decisions, with a status on every requirement. Three build items came out of it: the Admin Refund (built, above), then Next items 1 and 2.
+- 28 Dec, PR #34 (`feat/admin-refund`, [ADR 0025](adr/0025-launch-specification.md) point 9): the Admin Refund. On the Order page, under **Refunds**, an Admin sends part of a GCash or card payment back through PayMongo for any reason, never past what is left. The reason goes in an Order Note and the audit log (`refund_sent`), not to the Customer, who is told once PayMongo confirms. A new refund reason, `admin`, allows any number per payment; cash still goes back by hand with the ADR 0023 tool. Also fixed: a second message about one Order's refunds (two staff records, or two Admin Refunds) failed to log after it was sent, so every retry texted the Customer again; such messages are now unique per refund. The runbook no longer lists sending a refund from the app as impossible.
+- 28 Dec, PR #33 (`feat/senior-pwd-discount`, [ADR 0026](adr/0026-senior-and-pwd-discount.md)): the Senior and PWD Discount. A Customer saves one Discount ID (kind, name, number, photo kept private); staff with the Claims area approve or reject it under Discount IDs. A Category is Qualifying (its child Categories follow) and a Product can override it. With an approved ID the Cart and Checkout take 5% off each Qualifying line at its regular price, the better of the Promotion or the 5% per line, in Cart order up to the weekly cap (PHP 125 by default, set in Setup; Monday to Sunday, Manila); a Voucher still applies. The 5% sits on each Order Line, so short picks, Claims and refunds follow it. The Order keeps the ID's kind, name and number; the receipt shows the 5% and the ID; the Rider sees the ID and can report one that did not match as an Order Note. Data download includes the Discount ID; account deletion erases it and its photo.
+- 28 Dec, with PR #33: every Vercel build runs `prisma migrate deploy` before `next build`. The Neon integration gives each preview its own database branch, copied from production, so a preview migrates its own copy and a production deploy migrates production first ([06-SETUP.md](06-SETUP.md) section 8). Until then no migration had reached the hosted database since 17 Dec.
+- 28 Dec, `docs/prd-v1` ([ADR 0025](adr/0025-launch-specification.md)): the owner settled every open product and launch question (business, tax, Hub and Zones, fees, Slots, Riders, providers, support, the Senior and PWD Discount, launch months). The PRD is v1.0: the app as built plus those decisions, with a status on every requirement. Three build items came out of it: the Senior and PWD Discount and the Admin Refund (both built, above), then Next item 1.
 - 17 Dec, PR #30 (`chore/next-16.5.2`, merged as `2ff95ff`): Next.js and `eslint-config-next` 16.4.6 to 16.5.2, a security release (five high and three moderate advisories, among them an authorization bypass in the proxy through repeated query parameters, credentials leaked through Server Action redirects, and denial of service through HEAD requests to streaming Route Handlers and through image optimisation). `sharp` moves to 0.35.6 and Next.js adds `@next/safe-image-optimization`. A missing Product or Category still answers 200.
 - 17 Dec, PR #29 (`feat/searches-found-nothing`, [ADR 0024](adr/0024-searches-that-found-nothing.md)): the first feature idea picked. When a search finds nothing, the search page counts its words per Manila day, with nothing about who (`empty_searches`, `src/lib/empty-searches.ts`); the cron tick deletes days older than 90; the daily report lists the 20 most searched over its 7 days; the privacy page says so. The report starts empty and fills from the day this ships.
 - 17 Dec, PR #28 (`chore/vite-8.3.7`): `vite` 8.3.4 to 8.4.4 for a critical Dependabot alert (GHSA-p4f5-76q4-ffq7: a Vite dev server reachable from the network allows remote code execution). Vite is a dev tool here, pulled in by Vitest and `@vitejs/plugin-react`; the shop itself builds with Next.js. Its bundler `rolldown` moves from 1.2.14 to 1.5.1.
-- 16 Dec, PR #27 (`chore/security-upgrades`): Next.js and `eslint-config-next` 16.4.2 to 16.4.6 for 13 Dependabot alerts (cache disclosure and poisoning with `use cache`, response injection, an HttpOnly cookie exposed through an internal header, an SVG bypass in image optimisation); `shadcn` 4.24.1 and `typescript-eslint` 8.76.0 bring `minimatch` 11.0.13, and `cross-spawn` goes to 7.1.2 (four alerts, dev tools only); `npm audit fix` moved `sharp`'s `semver` to 7.8.6. One advisory is left, `effect` inside Prisma's CLI, with no fix yet (Next, item 3).
+- 16 Dec, PR #27 (`chore/security-upgrades`): Next.js and `eslint-config-next` 16.4.2 to 16.4.6 for 13 Dependabot alerts (cache disclosure and poisoning with `use cache`, response injection, an HttpOnly cookie exposed through an internal header, an SVG bypass in image optimisation); `shadcn` 4.24.1 and `typescript-eslint` 8.76.0 bring `minimatch` 11.0.13, and `cross-spawn` goes to 7.1.2 (four alerts, dev tools only); `npm audit fix` moved `sharp`'s `semver` to 7.8.6. One advisory is left, `effect` inside Prisma's CLI, with no fix yet (Next, item 2).
 - 6 to 14 Nov, three pull requests on `main`:
   - PR #23 (6 Nov): `phase-6/staff-gaps-2` ([ADR 0023](adr/0023-money-given-back-outside-the-app.md)), described below.
   - PR #24 (7 Nov, `fix/header-narrow-phones`): the phone header fits at 360 and 390 px. The top row needed 383 px and scrolled sideways; on phones the wordmark drops to 22 px and the language button leaves the header (the footer keeps the link); buttons are 8 px apart on every width. A test in `e2e/home.spec.ts` guards it.
@@ -67,35 +69,34 @@ Every open task, 28 Dec. The business tracks and the owner's to-dos are under "W
 
 Development, no account needed (launch additions from [ADR 0025](adr/0025-launch-specification.md), test-first):
 
-1. The Senior and PWD Discount (PRD CHK-6, ACC-13, ADM-16; ADR 0025 points 13 to 16): Discount IDs saved by the Customer and approved by staff, Qualifying Products per Category with a per-Product override, 5% up to a weekly cap set in the admin (Monday to Sunday, Manila), the better of the Promotion or the 5% per line, a Voucher still applies, the Rider sees the ID. Its own ADR for what this one leaves open, such as receipt lines.
-2. Payback choice for cash-Order Claims (PRD ACC-12; ADR 0025 point 12): Voucher, GCash or bank transfer chosen when filing; staff record the transfer with the ADR 0023 tool within 2 working days; the Customer told.
-3. Watch: the `effect` advisory (GHSA-7589-6fvf-x4pw, high, a ReDoS in `Schema.TemplateLiteral`) inside Prisma's config loader. No Prisma release has a fix yet (28 Dec: `@prisma/config` 8.0.1, now npm `latest`, still pins `effect 3.20.0`), and npm's suggested fix is a downgrade to Prisma 6. Recheck on each Prisma upgrade.
-4. Watch: a missing Product or Category still answers 200, rechecked on Next.js 16.5.2 on 17 Dec (section 9). Next.js 16.5.3 is out (28 Dec): recheck on it.
+1. Payback choice for cash-Order Claims (PRD ACC-12; ADR 0025 point 12): Voucher, GCash or bank transfer chosen when filing; staff record the transfer with the ADR 0023 tool within 2 working days; the Customer told.
+2. Watch: the `effect` advisory (GHSA-7589-6fvf-x4pw, high, a ReDoS in `Schema.TemplateLiteral`) inside Prisma's config loader. No Prisma release has a fix yet (28 Dec: `@prisma/config` 8.0.1, now npm `latest`, still pins `effect 3.20.0`), and npm's suggested fix is a downgrade to Prisma 6. Recheck on each Prisma upgrade.
+3. Watch: a missing Product or Category still answers 200, rechecked on Next.js 16.5.2 on 17 Dec (section 9). Next.js 16.5.3 is out (28 Dec): recheck on it.
 
 Needs people:
 
-5. The Phase 4 dry run with people ([docs/dry-run.md](dry-run.md)): 20 Orders, one Picker, one Rider, no developer help. This closes Phase 4.
-6. A native speaker checks the Filipino in `src/i18n/fil.ts` (ADR 0017, ADR 0019).
-7. A lawyer reviews the draft policy pages; the owner fills in `src/config/legal.ts`. The lawyer's questions are in the Batch 6.3 notes (section 10).
-8. The manual TalkBack and VoiceOver pass on real phones (Batch 6.2).
+4. The Phase 4 dry run with people ([docs/dry-run.md](dry-run.md)): 20 Orders, one Picker, one Rider, no developer help. This closes Phase 4.
+5. A native speaker checks the Filipino in `src/i18n/fil.ts` (ADR 0017, ADR 0019).
+6. A lawyer reviews the draft policy pages; the owner fills in `src/config/legal.ts`. The lawyer's questions are in the Batch 6.3 notes (section 10).
+7. The manual TalkBack and VoiceOver pass on real phones (Batch 6.2).
 
 Needs accounts, as they arrive:
 
-9. The PayMongo test-mode run (Batch 6.3) when the keys exist.
-10. Sentry and an uptime monitor on `/api/health?deep=1`.
-11. Neon: the dev database, its restore drill, point-in-time restore and a daily copy off Neon.
-12. Vercel: the load test on a preview, from outside; the Pro plan before launch, with the cron back to every minute.
-13. Cloudflare R2, so uploaded photos show under `next start`.
-14. Resend for email, Semaphore for codes and Order texts, Google sign-in keys and a Google Maps pin for addresses (Batch 0.4; ADR 0025 point 17).
-15. The production domain (`hoshimono.ph`, `hoshimono.com` redirecting) and email DNS (SPF, DKIM, DMARC).
+8. The PayMongo test-mode run (Batch 6.3) when the keys exist.
+9. Sentry and an uptime monitor on `/api/health?deep=1`.
+10. Neon: the dev database, its restore drill, point-in-time restore and a daily copy off Neon.
+11. Vercel: the load test on a preview, from outside; the Pro plan before launch, with the cron back to every minute.
+12. Cloudflare R2, so uploaded photos show under `next start`, and a private bucket for Discount ID photos (today they sit on the server's disk under `PRIVATE_MEDIA_DIR`, which a Vercel deployment does not keep; ADR 0026).
+13. Resend for email, Semaphore for codes and Order texts, Google sign-in keys and a Google Maps pin for addresses (Batch 0.4; ADR 0025 point 17).
+14. The production domain (`hoshimono.ph`, `hoshimono.com` redirecting) and email DNS (SPF, DKIM, DMARC).
 
 Launch:
 
-16. The soft launch to friends and family in Pasig and Mandaluyong for two weeks (target March 2027, 8 Orders per Slot), then the public launch to all Zones (target April 2027). See PRD section 12.
+15. The soft launch to friends and family in Pasig and Mandaluyong for two weeks (target March 2027, 8 Orders per Slot), then the public launch to all Zones (target April 2027). See PRD section 12.
 
 After launch:
 
-17. QR Ph and Maya (PRD CHK-7, needs the PayMongo account only), then pickup at the Hub (PRD CHK-8). Changing an Order after it is placed and a delivery membership come later; the other feature ideas stay unscheduled (section 10). The report of searches that found nothing is built. The runbook's "Things the app cannot do yet" now lists only what needs an account or a rule change ([docs/runbook.md](runbook.md)).
+16. QR Ph and Maya (PRD CHK-7, needs the PayMongo account only), then pickup at the Hub (PRD CHK-8). Changing an Order after it is placed and a delivery membership come later; the other feature ideas stay unscheduled (section 10). The report of searches that found nothing is built. The runbook's "Things the app cannot do yet" now lists only what needs an account or a rule change ([docs/runbook.md](runbook.md)).
 
 **Waiting on the owner**
 
@@ -184,21 +185,21 @@ Checked against `package.json` and the code on 2026-10-28. "Now" is what the cod
 
 ## 4. Decisions due along the way
 
-| Decision                                                        | Options                                                                                                                              | Decide in     |
-| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------- |
-| Postgres host                                                   | **Decided: Neon**, see [ADR 0005](adr/0005-neon-postgres-host.md)                                                                    | Done          |
-| Object storage and CDN                                          | **Decided: Cloudflare R2**, see [ADR 0025](adr/0025-launch-specification.md)                                                         | Done          |
-| Maps and geocoding                                              | **Decided: Google Maps Platform**, see [ADR 0025](adr/0025-launch-specification.md)                                                  | Done          |
-| SMS provider                                                    | **Decided: Semaphore**, see [ADR 0025](adr/0025-launch-specification.md)                                                             | Done          |
-| Rate-limit store                                                | Postgres-based, decided in [ADR 0006](adr/0006-postgres-rate-limit-store.md)                                                         | Batch 2.6     |
-| Payment provider                                                | **Decided: PayMongo**, see [ADR 0003](adr/0003-payment-provider-interface.md)                                                        | Done          |
-| Weighed-item charging                                           | Card hold plus capture; wallet charge plus refund                                                                                    | Batch 3.3     |
-| Discounts, free-delivery Vouchers, thresholds after Picking     | **Decided ahead**, see [ADR 0007](adr/0007-pricing-rules-ahead-and-tax-to-confirm.md)                                                | Done          |
-| VAT registration and Tax Class per Category                     | VAT-registered from launch (ADR 0025, to confirm); Tax Class per Category waits on the accountant (ADR 0007 item 2)                  | Before launch |
-| Real Delivery Fees, Free-Delivery Thresholds and Order Minimums | **Decided**: the seeded amounts, reviewed after 4 weeks ([ADR 0025](adr/0025-launch-specification.md))                               | Done          |
-| Senior Citizen and PWD discount                                 | **Decided**: in launch scope at 5%, to confirm ([ADR 0025](adr/0025-launch-specification.md) points 13 to 16)                        | Done          |
-| PWA tooling and push                                            | **Decided**: our own small service worker, no web push yet ([ADR 0017](adr/0017-filipino-pwa-and-funnel.md))                         | Done          |
-| Load-test tool                                                  | **Decided**: our own Node scripts for now (`scripts/load-*`, [docs/load-test.md](load-test.md)); k6 once a preview deployment exists | Done          |
+| Decision                                                        | Options                                                                                                                                                                | Decide in     |
+| --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| Postgres host                                                   | **Decided: Neon**, see [ADR 0005](adr/0005-neon-postgres-host.md)                                                                                                      | Done          |
+| Object storage and CDN                                          | **Decided: Cloudflare R2**, see [ADR 0025](adr/0025-launch-specification.md)                                                                                           | Done          |
+| Maps and geocoding                                              | **Decided: Google Maps Platform**, see [ADR 0025](adr/0025-launch-specification.md)                                                                                    | Done          |
+| SMS provider                                                    | **Decided: Semaphore**, see [ADR 0025](adr/0025-launch-specification.md)                                                                                               | Done          |
+| Rate-limit store                                                | Postgres-based, decided in [ADR 0006](adr/0006-postgres-rate-limit-store.md)                                                                                           | Batch 2.6     |
+| Payment provider                                                | **Decided: PayMongo**, see [ADR 0003](adr/0003-payment-provider-interface.md)                                                                                          | Done          |
+| Weighed-item charging                                           | Card hold plus capture; wallet charge plus refund                                                                                                                      | Batch 3.3     |
+| Discounts, free-delivery Vouchers, thresholds after Picking     | **Decided ahead**, see [ADR 0007](adr/0007-pricing-rules-ahead-and-tax-to-confirm.md)                                                                                  | Done          |
+| VAT registration and Tax Class per Category                     | VAT-registered from launch (ADR 0025, to confirm); Tax Class per Category waits on the accountant (ADR 0007 item 2)                                                    | Before launch |
+| Real Delivery Fees, Free-Delivery Thresholds and Order Minimums | **Decided**: the seeded amounts, reviewed after 4 weeks ([ADR 0025](adr/0025-launch-specification.md))                                                                 | Done          |
+| Senior Citizen and PWD discount                                 | **Decided**: in launch scope at 5%, to confirm ([ADR 0025](adr/0025-launch-specification.md) points 13 to 16); built ([ADR 0026](adr/0026-senior-and-pwd-discount.md)) | Done          |
+| PWA tooling and push                                            | **Decided**: our own small service worker, no web push yet ([ADR 0017](adr/0017-filipino-pwa-and-funnel.md))                                                           | Done          |
+| Load-test tool                                                  | **Decided**: our own Node scripts for now (`scripts/load-*`, [docs/load-test.md](load-test.md)); k6 once a preview deployment exists                                   | Done          |
 
 Record each hard-to-reverse choice as an ADR with `domain-modeling`.
 
@@ -540,7 +541,7 @@ Collected on 22 Oct from what other online grocers offer (MetroMart, GrabMart, p
 - [ ] **Loyalty points**: points per peso, spent as a Voucher (like SM's SMAC). Builds on the Voucher and Referral ledger. Medium.
 - [ ] **Payday and seasonal campaigns**: sales on the 15th and 30th, Christmas. Mostly scheduled Promotions plus bundles. Small once bundles exist.
 - [ ] **Repeat orders**: "every Saturday: rice, eggs, water", from a Shopping List on a schedule, with a reminder to confirm. Builds on Reorder and Shopping Lists (ADR 0014). Medium.
-- [ ] **Senior Citizen and PWD discount**: 5% on Qualifying Products up to a weekly cap (JAO 24-02; the 20% with VAT exemption is for medicines and restaurants). Moved into launch scope on 28 Dec ([ADR 0025](adr/0025-launch-specification.md)); section 0, Next, item 1. Medium.
+- [x] **Senior Citizen and PWD discount**: 5% on Qualifying Products up to a weekly cap (JAO 24-02; the 20% with VAT exemption is for medicines and restaurants). Moved into launch scope on 28 Dec ([ADR 0025](adr/0025-launch-specification.md)); built 28 Dec on `feat/senior-pwd-discount` ([ADR 0026](adr/0026-senior-and-pwd-discount.md)). Medium.
 
 **Better delivery and trust**
 

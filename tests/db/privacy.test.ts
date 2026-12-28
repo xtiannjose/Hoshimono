@@ -1,9 +1,11 @@
 import { randomUUID } from "node:crypto";
 
+import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { getCart, setLineNote, setLineQuantity } from "@/modules/cart";
-import { getDefaultAddress } from "@/modules/customers";
+import { privateStore } from "@/lib/media";
+import { getDefaultAddress, saveDiscountId } from "@/modules/customers";
 import { resolveZone } from "@/modules/delivery";
 import { requestStockAlert } from "@/modules/inventory";
 import { cancelOrder, placeOrder } from "@/modules/orders";
@@ -84,6 +86,24 @@ beforeAll(async () => {
       provider: "console",
     },
   });
+  await saveDiscountId(ligaya, {
+    kind: "senior",
+    nameOnId: "Ligaya Dimaculangan",
+    idNumber: "OSCA-PSG-7788",
+    photo: await sharp({
+      create: { width: 300, height: 200, channels: 3, background: "#ddd" },
+    })
+      .jpeg()
+      .toBuffer(),
+  });
+  await db.order.update({
+    where: { id: orderId },
+    data: {
+      discountIdKind: "senior",
+      discountIdName: "Ligaya Dimaculangan",
+      discountIdNumber: "OSCA-PSG-7788",
+    },
+  });
   const line = await db.orderLine.findFirstOrThrow({ where: { orderId } });
   claimId = (
     await db.freshnessClaim.create({
@@ -130,6 +150,14 @@ describe("exportCustomerData", () => {
       expect.objectContaining({ channel: "sms", recipient: "+639171234501" }),
     ]);
     expect(data.vouchers).toEqual([]);
+    // The photo is never public: the link opens while signed in (ADR 0026).
+    expect(data.discountId).toMatchObject({
+      nameOnId: "Ligaya Dimaculangan",
+      idNumber: "OSCA-PSG-7788",
+      status: "pending",
+      photo: `/api/discount-ids/${data.discountId!.id}/photo`,
+    });
+    expect(data.orders[0]).toMatchObject({ discountIdNumber: "OSCA-PSG-7788" });
   });
 });
 
@@ -152,7 +180,15 @@ describe("eraseCustomer", () => {
 
   it("removes the person and keeps the Order's money and items", async () => {
     const before = await db.order.findUniqueOrThrow({ where: { id: orderId } });
+    const { photoKey } = await db.discountId.findUniqueOrThrow({
+      where: { customerId: ligaya },
+    });
+    expect(await privateStore().get(photoKey)).not.toBeNull();
     expect(await eraseCustomer(ligaya)).toEqual({ ok: true });
+    expect(await db.discountId.count({ where: { customerId: ligaya } })).toBe(
+      0
+    );
+    expect(await privateStore().get(photoKey)).toBeNull();
 
     expect(
       await db.customer.findUniqueOrThrow({ where: { id: ligaya } })
@@ -182,6 +218,9 @@ describe("eraseCustomer", () => {
       contactPhone: "",
       riderNotes: null,
       deliveryPin: null,
+      discountIdKind: null,
+      discountIdName: null,
+      discountIdNumber: null,
       addressSnapshot: {},
       totalCents: before.totalCents,
       orderNo: before.orderNo,

@@ -87,6 +87,11 @@ export const AREA_LINKS: Record<
       label: "Freshness Claims",
       hint: "Reports on delivered items: approve, pay back or reject",
     },
+    {
+      href: "/admin/discount-ids",
+      label: "Discount IDs",
+      hint: "Senior Citizen and PWD IDs to check before the 5% applies",
+    },
   ],
   promotions: [
     {

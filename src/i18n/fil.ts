@@ -266,6 +266,8 @@ export const fil: Messages = {
     subtotal: "Subtotal",
     voucherLine: (code) => `Voucher ${code}`,
     discount: "Discount",
+    seniorPwd: "Senior at PWD Discount",
+    seniorPwdLine: (amount) => `Senior at PWD Discount, -${amount}`,
     delivery: "Delivery",
     atCheckout: "Sa checkout",
     free: "Libre",
@@ -543,7 +545,9 @@ export const fil: Messages = {
     items: "Mga item",
     lineDetail: (quantity, price, weighed) =>
       `${quantity} x ${price}${weighed ? ", ayon sa timbang" : ""}`,
+    seniorPwdLine: (amount) => `Senior at PWD Discount, -${amount}`,
     subtotal: "Subtotal",
+    seniorPwd: "Senior at PWD Discount",
     discount: "Discount",
     delivery: "Delivery",
     free: "Libre",
@@ -578,6 +582,10 @@ export const fil: Messages = {
         name: "Mag-imbita ng kaibigan",
         hint: "₱100 bawas para sa 'yo at sa kaibigan mo, at ang mga Voucher mo",
       },
+      discountId: {
+        name: "Senior o PWD ID",
+        hint: "5% bawas sa pangunahing bilihin kapag na-check na namin ang ID mo",
+      },
     },
     name: "Pangalan mo",
     nameInvalid: "Maglagay ng pangalan na hanggang 80 character.",
@@ -606,6 +614,39 @@ export const fil: Messages = {
     goodbyeBody:
       "Salamat sa pamimili sa amin. Welcome ka ulit anumang oras sa bagong account.",
     goodbyeHome: "Bumalik sa shop",
+  },
+  discountId: {
+    title: "Senior o PWD ID",
+    intro: (cap) =>
+      `I-save nang isang beses ang Senior Citizen o PWD ID mo. Kapag na-check na ng team namin, may 5% bawas ka sa bigas, itlog, gatas at iba pang pangunahing bilihin, hanggang ${cap} bawas bawat linggo. Hihingin ng Rider namin na makita ang ID pagdating.`,
+    kind: "Uri ng ID",
+    kinds: { senior: "Senior Citizen ID", pwd: "PWD ID" },
+    nameOnId: "Pangalan sa ID",
+    idNumber: "Numero ng ID",
+    photo: "Litrato ng ID",
+    photoHint:
+      "Malinaw na litrato ng harap: JPG, PNG o WebP, hanggang 8 MB. Ang team lang namin ang makakakita nito.",
+    photoKeep: "Iwanang blangko para manatili ang litratong ipinadala mo.",
+    seePhoto: "Tingnan ang litratong ipinadala mo",
+    save: "I-save ang ID",
+    saved: "Na-save na. Iche-check namin ito agad.",
+    changeNote: "Kapag may binago ka, iche-check ulit ng team namin ang ID mo.",
+    status: {
+      pending: "Chine-check namin ang ID mo. Karaniwang isang araw ito.",
+      approved: "Approved na. Mababawas ang 5% sa checkout.",
+      rejected: (note) =>
+        `Hindi namin ma-approve ang ID mo. ${note} Ayusin sa ibaba at i-save ulit.`,
+    },
+    problems: {
+      invalid: "Piliin ang uri ng ID.",
+      no_name: "Ilagay ang pangalan gaya ng nasa ID.",
+      no_number: "Ilagay ang numero ng ID.",
+      too_long: "Masyadong mahaba.",
+      photo_needed: "Maglagay ng litrato ng ID.",
+      photo_too_big:
+        "Masyadong malaki ang litrato. Subukan ang mas maliit sa 8 MB.",
+      photo_type: "Gumamit ng litratong JPG, PNG o WebP.",
+    },
   },
   history: {
     title: "Ang mga order mo",

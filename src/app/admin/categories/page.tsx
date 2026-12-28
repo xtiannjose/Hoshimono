@@ -50,7 +50,9 @@ async function Categories() {
         <h1 className="type-h2">Categories</h1>
         <p className="text-muted-foreground max-w-2xl">
           Up to three levels. A Category keeps its web address when renamed or
-          moved. Only empty Categories can be deleted.
+          moved. Only empty Categories can be deleted. Qualifying marks basic
+          necessities for the Senior and PWD Discount, here and in the
+          Categories under it.
         </p>
       </div>
       <NewCategoryForm parents={parentSlugs} />
@@ -63,6 +65,7 @@ async function Categories() {
             parentId={row.parentId}
             sortOrder={row.sortOrder}
             searchWords={row.searchWords ?? ""}
+            qualifying={row.qualifying}
             productCount={row.productCount}
             depth={depth}
             parents={parents}

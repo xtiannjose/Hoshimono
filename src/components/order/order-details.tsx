@@ -70,9 +70,14 @@ export function OrderDetails({
                     line.weighed
                   )}
                 </small>
+                {line.seniorPwdDiscountCents > 0 && (
+                  <small className="text-fine block font-semibold">
+                    {t.seniorPwdLine(formatMoney(line.seniorPwdDiscountCents))}
+                  </small>
+                )}
               </span>
               <span className="tabular-nums">
-                {formatMoney(line.lineTotalCents)}
+                {formatMoney(line.lineTotalCents + line.seniorPwdDiscountCents)}
               </span>
             </li>
           ))}
@@ -80,8 +85,16 @@ export function OrderDetails({
         <dl className="mt-3 grid gap-2 tabular-nums">
           <div className="flex justify-between">
             <dt>{t.subtotal}</dt>
-            <dd>{formatMoney(order.subtotalCents)}</dd>
+            <dd>
+              {formatMoney(order.subtotalCents + order.seniorPwdDiscountCents)}
+            </dd>
           </div>
+          {order.seniorPwdDiscountCents > 0 && (
+            <div className="flex justify-between">
+              <dt>{t.seniorPwd}</dt>
+              <dd>-{formatMoney(order.seniorPwdDiscountCents)}</dd>
+            </div>
+          )}
           {order.discountCents > 0 && (
             <div className="flex justify-between">
               <dt>{t.discount}</dt>

@@ -5,6 +5,7 @@ import {
   formatSlot,
   fromManilaInput,
   manilaDate,
+  manilaWeekStart,
   slotParts,
   toManilaInput,
 } from "./dates";
@@ -17,6 +18,17 @@ describe("dates", () => {
     expect(manilaDate(NOW)).toBe("2026-10-19");
     expect(manilaDate(new Date("2026-10-19T15:59:00Z"))).toBe("2026-10-19");
     expect(manilaDate(new Date("2026-10-19T16:00:00Z"))).toBe("2026-10-20");
+  });
+
+  it("starts the week on Monday at midnight in Manila", () => {
+    const monday = new Date("2026-12-27T16:00:00Z"); // 28 Dec, 00:00 Manila
+    expect(manilaWeekStart(monday)).toEqual(monday);
+    // Wednesday 30 Dec, 10:00 Manila
+    expect(manilaWeekStart(new Date("2026-12-30T02:00:00Z"))).toEqual(monday);
+    // Sunday 27 Dec, 23:59 Manila is still the week before
+    expect(manilaWeekStart(new Date("2026-12-27T15:59:00Z"))).toEqual(
+      new Date("2026-12-20T16:00:00Z")
+    );
   });
 
   it("names Slots by day and Manila time", () => {

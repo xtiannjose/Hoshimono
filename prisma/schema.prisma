@@ -59,6 +59,8 @@ model Category {
   // Words its Products also answer to in search, beyond the Category name,
   // such as "meat" for Pork. Set by a Merchandiser; null for none.
   searchWords String?    @map("search_words")
+  // Its Products are Qualifying Products, and its child Categories' too (ADR 0026).
+  qualifying  Boolean    @default(false)
   products    Product[]
   createdAt   DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt   DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
@@ -89,6 +91,8 @@ model Product {
   storage            Storage                  @default(ambient)
   status             ProductStatus            @default(draft)
   archivedAt         DateTime?                @map("archived_at") @db.Timestamptz(3)
+  // A Qualifying Product or not; null follows its Category (ADR 0026).
+  qualifying         Boolean?
   // Generated from name, brand and description in the migration SQL.
   searchVector       Unsupported("tsvector")? @default(dbgenerated()) @map("search_vector")
   images             ProductImage[]
@@ -293,6 +297,16 @@ model VoucherRedemption {
   @@index([voucherId])
   @@index([customerId])
   @@map("voucher_redemptions")
+}
+
+// The Senior and PWD Discount's weekly cap, set by an Admin (ADR 0026).
+// One row, id 1 (a CHECK in the migration); none means the default.
+model DiscountSettings {
+  id                      Int      @id @default(1)
+  weeklySeniorPwdCapCents Int      @default(12500) @map("weekly_senior_pwd_cap_cents")
+  updatedAt               DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("discount_settings")
 }
 
 // The Referral reward ledger: one row per invited friend (ADR 0015).
@@ -648,52 +662,58 @@ model ShoppingListItem {
 }
 
 model Order {
-  id                String             @id @default(uuid(7)) @db.Uuid
+  id                     String             @id @default(uuid(7)) @db.Uuid
   // Human-facing number, SW-YYMMDD-XXXX.
-  orderNo           String             @unique @map("order_no")
-  customerId        String             @map("customer_id") @db.Uuid
-  customer          Customer           @relation(fields: [customerId], references: [id], onDelete: Restrict)
-  hubId             String             @map("hub_id") @db.Uuid
-  hub               Hub                @relation(fields: [hubId], references: [id], onDelete: Restrict)
-  slotId            String             @map("slot_id") @db.Uuid
-  slot              Slot               @relation(fields: [slotId], references: [id], onDelete: Restrict)
-  channel           OrderChannel       @default(web)
-  status            OrderStatus
-  paymentStatus     PaymentStatus      @map("payment_status")
-  addressSnapshot   Json               @map("address_snapshot")
-  contactPhone      String             @map("contact_phone")
-  riderNotes        String?            @map("rider_notes")
-  subtotalCents     Int                @map("subtotal_cents")
-  discountCents     Int                @default(0) @map("discount_cents")
-  deliveryFeeCents  Int                @map("delivery_fee_cents")
-  vatCents          Int                @map("vat_cents")
-  totalCents        Int                @map("total_cents")
-  finalTotalCents   Int?               @map("final_total_cents")
-  idempotencyKey    String             @unique @map("idempotency_key")
-  placedAt          DateTime           @default(now()) @map("placed_at") @db.Timestamptz(3)
-  cancelledAt       DateTime?          @map("cancelled_at") @db.Timestamptz(3)
-  deliveredAt       DateTime?          @map("delivered_at") @db.Timestamptz(3)
+  orderNo                String             @unique @map("order_no")
+  customerId             String             @map("customer_id") @db.Uuid
+  customer               Customer           @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  hubId                  String             @map("hub_id") @db.Uuid
+  hub                    Hub                @relation(fields: [hubId], references: [id], onDelete: Restrict)
+  slotId                 String             @map("slot_id") @db.Uuid
+  slot                   Slot               @relation(fields: [slotId], references: [id], onDelete: Restrict)
+  channel                OrderChannel       @default(web)
+  status                 OrderStatus
+  paymentStatus          PaymentStatus      @map("payment_status")
+  addressSnapshot        Json               @map("address_snapshot")
+  contactPhone           String             @map("contact_phone")
+  riderNotes             String?            @map("rider_notes")
+  subtotalCents          Int                @map("subtotal_cents")
+  discountCents          Int                @default(0) @map("discount_cents")
+  deliveryFeeCents       Int                @map("delivery_fee_cents")
+  vatCents               Int                @map("vat_cents")
+  totalCents             Int                @map("total_cents")
+  finalTotalCents        Int?               @map("final_total_cents")
+  idempotencyKey         String             @unique @map("idempotency_key")
+  placedAt               DateTime           @default(now()) @map("placed_at") @db.Timestamptz(3)
+  cancelledAt            DateTime?          @map("cancelled_at") @db.Timestamptz(3)
+  deliveredAt            DateTime?          @map("delivered_at") @db.Timestamptz(3)
   // Dispatch (ADR 0011): the Rider carrying it, and the Delivery PIN the
   // Customer gives at the door, with the Rider's wrong tries.
-  riderId           String?            @map("rider_id") @db.Uuid
-  rider             Staff?             @relation("OrderRider", fields: [riderId], references: [id], onDelete: Restrict)
-  deliveryPin       String?            @map("delivery_pin")
-  pinAttempts       Int                @default(0) @map("pin_attempts")
-  dispatchedAt      DateTime?          @map("dispatched_at") @db.Timestamptz(3)
+  riderId                String?            @map("rider_id") @db.Uuid
+  rider                  Staff?             @relation("OrderRider", fields: [riderId], references: [id], onDelete: Restrict)
+  deliveryPin            String?            @map("delivery_pin")
+  pinAttempts            Int                @default(0) @map("pin_attempts")
+  dispatchedAt           DateTime?          @map("dispatched_at") @db.Timestamptz(3)
   // The Voucher used, if any (ADR 0015); its discount is in discountCents.
-  voucherId         String?            @map("voucher_id") @db.Uuid
-  voucher           Voucher?           @relation(fields: [voucherId], references: [id], onDelete: Restrict)
-  voucherRedemption VoucherRedemption?
-  referralReward    ReferralReward?
-  claims            FreshnessClaim[]
-  lines             OrderLine[]
-  statusEvents      OrderStatusEvent[]
-  payments          Payment[]
-  stockMovements    StockMovement[]
-  notifications     Notification[]
-  notes             OrderNote[]
-  createdAt         DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt         DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+  voucherId              String?            @map("voucher_id") @db.Uuid
+  voucher                Voucher?           @relation(fields: [voucherId], references: [id], onDelete: Restrict)
+  voucherRedemption      VoucherRedemption?
+  // The Senior and PWD Discount on its lines, already out of the subtotal,
+  // and the Discount ID it was given for, for the Rider and the receipt (ADR 0026).
+  seniorPwdDiscountCents Int                @default(0) @map("senior_pwd_discount_cents")
+  discountIdKind         DiscountIdKind?    @map("discount_id_kind")
+  discountIdName         String?            @map("discount_id_name")
+  discountIdNumber       String?            @map("discount_id_number")
+  referralReward         ReferralReward?
+  claims                 FreshnessClaim[]
+  lines                  OrderLine[]
+  statusEvents           OrderStatusEvent[]
+  payments               Payment[]
+  stockMovements         StockMovement[]
+  notifications          Notification[]
+  notes                  OrderNote[]
+  createdAt              DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt              DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@index([customerId])
   @@index([hubId, status])
@@ -717,7 +737,9 @@ model OrderLine {
   fulfilledQty           Int?                   @map("fulfilled_qty")
   orderedWeightGrams     Int?                   @map("ordered_weight_grams")
   finalWeightGrams       Int?                   @map("final_weight_grams")
+  // What the line costs after its Senior and PWD Discount (ADR 0026).
   lineTotalCents         Int                    @map("line_total_cents")
+  seniorPwdDiscountCents Int                    @default(0) @map("senior_pwd_discount_cents")
   substitutionPreference SubstitutionPreference @map("substitution_preference")
   // The Customer's own pick for "I'll choose", and their note for the Picker.
   preferredProductId     String?                @map("preferred_product_id") @db.Uuid
@@ -954,10 +976,45 @@ model Customer {
   stockAlerts    StockAlert[]
   carts          Cart[]
   orders         Order[]
+  discountId     DiscountId?
   createdAt      DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt      DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@map("customers")
+}
+
+enum DiscountIdKind {
+  senior
+  pwd
+}
+
+enum DiscountIdStatus {
+  pending
+  approved
+  rejected
+}
+
+// A Customer's Senior Citizen or PWD ID (ADR 0026). The photo is in the
+// private media store, never at a public URL.
+model DiscountId {
+  id           String           @id @default(uuid(7)) @db.Uuid
+  customerId   String           @unique @map("customer_id") @db.Uuid
+  customer     Customer         @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  kind         DiscountIdKind
+  nameOnId     String           @map("name_on_id")
+  idNumber     String           @map("id_number")
+  photoKey     String           @map("photo_key")
+  status       DiscountIdStatus @default(pending)
+  /// Shown to the Customer: why it was rejected or withdrawn.
+  decisionNote String           @default("") @map("decision_note")
+  decidedById  String?          @map("decided_by_id") @db.Uuid
+  decidedBy    Staff?           @relation(fields: [decidedById], references: [id], onDelete: Restrict)
+  decidedAt    DateTime?        @map("decided_at") @db.Timestamptz(3)
+  createdAt    DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([status, updatedAt])
+  @@map("discount_ids")
 }
 
 model Address {
@@ -992,25 +1049,26 @@ enum StaffRole {
 }
 
 model Staff {
-  id             String           @id @default(uuid(7)) @db.Uuid
-  authUserId     String?          @unique @map("auth_user_id")
-  authUser       AuthUser?        @relation(fields: [authUserId], references: [id], onDelete: SetNull)
-  email          String           @unique
-  name           String
-  role           StaffRole
-  isActive       Boolean          @default(true) @map("is_active")
-  substitutions  Substitution[]
-  stockMovements StockMovement[]
-  auditLog       AuditLog[]
-  orderNotes     OrderNote[]
-  claimsDecided  FreshnessClaim[]
+  id                 String           @id @default(uuid(7)) @db.Uuid
+  authUserId         String?          @unique @map("auth_user_id")
+  authUser           AuthUser?        @relation(fields: [authUserId], references: [id], onDelete: SetNull)
+  email              String           @unique
+  name               String
+  role               StaffRole
+  isActive           Boolean          @default(true) @map("is_active")
+  substitutions      Substitution[]
+  stockMovements     StockMovement[]
+  auditLog           AuditLog[]
+  orderNotes         OrderNote[]
+  claimsDecided      FreshnessClaim[]
+  discountIdsDecided DiscountId[]
   // A mobile number; a Rider's is shown to the Customer (ADR 0011).
-  phone          String?
-  deliveries     Order[]          @relation("OrderRider")
-  handovers      CashHandover[]   @relation("HandoverRider")
-  handoversTaken CashHandover[]   @relation("HandoverCounter")
-  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt      DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+  phone              String?
+  deliveries         Order[]          @relation("OrderRider")
+  handovers          CashHandover[]   @relation("HandoverRider")
+  handoversTaken     CashHandover[]   @relation("HandoverCounter")
+  createdAt          DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@map("staff")
 }

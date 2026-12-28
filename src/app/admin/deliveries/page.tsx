@@ -7,7 +7,7 @@ import { formatMoney } from "@/lib/money";
 import { requireStaff } from "@/modules/identity";
 import { listDeliveriesForRider } from "@/modules/orders";
 
-import { DeliveredForm, FailedForm } from "../dispatch/forms";
+import { DeliveredForm, FailedForm, IdMismatchForm } from "../dispatch/forms";
 import { AdminSkeleton } from "../staff-gate";
 
 export const metadata: Metadata = { title: "My deliveries" };
@@ -55,6 +55,22 @@ async function Deliveries() {
                   <p className="rounded-field bg-warn-soft text-warn px-3 py-1.5 text-sm font-semibold">
                     Note: {s.riderNotes}
                   </p>
+                )}
+                {s.discountId && (
+                  <div className="rounded-field bg-accent-soft grid gap-2 px-3 py-2 text-sm">
+                    <p>
+                      <b>
+                        Senior and PWD Discount: ask to see the{" "}
+                        {s.discountId.kind === "senior"
+                          ? "Senior Citizen ID"
+                          : "PWD ID"}
+                        .
+                      </b>{" "}
+                      {s.discountId.name},{" "}
+                      <span className="font-mono">{s.discountId.number}</span>
+                    </p>
+                    <IdMismatchForm orderId={s.id} />
+                  </div>
                 )}
                 {s.notes.map((note, i) => (
                   <p key={i} className="text-sm">

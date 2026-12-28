@@ -27,6 +27,8 @@ export type ProductFormValues = {
   barcode: string;
   allergens: string;
   dietaryTags: string;
+  /** "" follows the Category; "yes" or "no" overrides it (ADR 0026). */
+  qualifying: string;
 };
 
 type Option = { value: string; label: string };
@@ -102,6 +104,7 @@ export function ProductForm({
     description: field("description"),
     allergens: field("allergens"),
     dietaryTags: field("dietaryTags"),
+    qualifying: field("qualifying"),
   };
 
   return (
@@ -248,6 +251,17 @@ export function ProductForm({
             defaultValue={v.barcode}
             className={FIELD}
           />
+        </Field>
+        <Field {...f.qualifying.label} label="Senior and PWD Discount">
+          <select
+            {...f.qualifying.control}
+            defaultValue={v.qualifying}
+            className={FIELD}
+          >
+            <option value="">As its Category says</option>
+            <option value="yes">Qualifying</option>
+            <option value="no">Not qualifying</option>
+          </select>
         </Field>
       </div>
 

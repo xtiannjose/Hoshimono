@@ -4,7 +4,11 @@ import { useMessages } from "@/i18n/client";
 import { formatMoney } from "@/lib/money";
 import type { PricedCart } from "@/modules/pricing";
 
-/** Subtotal, delivery and total, all from priceCart (CRT-5). */
+/**
+ * Subtotal, discounts, delivery and total, all from priceCart (CRT-5). The
+ * Senior and PWD Discount is already out of the line totals, so the
+ * subtotal adds it back to show it as its own row (ADR 0026).
+ */
 export function CartSummary({
   priced,
   size = "drawer",
@@ -19,8 +23,16 @@ export function CartSummary({
     <dl className="grid gap-2 tabular-nums">
       <div className="flex justify-between gap-3">
         <dt>{t.subtotal}</dt>
-        <dd>{formatMoney(priced.subtotalCents)}</dd>
+        <dd>
+          {formatMoney(priced.subtotalCents + priced.seniorPwdDiscountCents)}
+        </dd>
       </div>
+      {priced.seniorPwdDiscountCents > 0 && (
+        <div className="flex justify-between gap-3 font-semibold">
+          <dt>{t.seniorPwd}</dt>
+          <dd>-{formatMoney(priced.seniorPwdDiscountCents)}</dd>
+        </div>
+      )}
       {priced.discountCents > 0 && (
         <div className="flex justify-between gap-3 font-semibold">
           <dt>

@@ -11,7 +11,7 @@ The code is on GitHub (`origin`). Each piece of work is one branch and one pull 
 From roadmap section 0, as of 28 December:
 
 1. **Three launch additions** the owner decided on 28 December ([ADR 0025](../adr/0025-launch-specification.md)), built test-first:
-   - the **Senior and PWD Discount**: 5% on Qualifying Products, up to a weekly cap, for a Customer whose Discount ID staff approved; on a line, the better of it or a Promotion;
+   - the **Senior and PWD Discount**: 5% on Qualifying Products, up to a weekly cap, for a Customer whose Discount ID staff approved; on a line, the better of it or a Promotion (built 28 December);
    - an **Admin Refund** from the Order page, for any reason, with a written reason (built 28 December, chapter 7);
    - a **choice for cash-Order Claims**: a Voucher, or a GCash or bank transfer staff send within 2 working days.
 2. **The Phase 4 dry run with people.** The screens have been through a full simulated day of 20 Orders (`npm run db:dry-run`, `e2e/dry-run.spec.ts`). The exit criterion still needs one Picker and one Rider working 20 Orders with **no developer help**. [`docs/dry-run.md`](../dry-run.md) is their checklist.

@@ -31,6 +31,7 @@ export {
   listDeliveriesForRider,
   listDispatchBoard,
   OUT_FOR_DELIVERY_JOB,
+  reportDiscountIdMismatch,
 } from "./internal/delivery";
 export type { BoardRow, DeliveryStop } from "./internal/delivery";
 export {
